@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chemi Cotex – Dodoma Branch</title>
+<script>
+(function(){
+function toast(t,ms){let e=document.getElementById('cc_toast');if(!e){e=document.createElement('div');e.id='cc_toast';e.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:90vw;background:#1d2330;color:#fff;padding:10px 16px;border-radius:8px;z-index:1000;font:14px Arial,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.3)';document.body.appendChild(e)}e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(function(){e.style.display='none'},ms||8000)}
+window.__toast=toast;
+window.__dlUse=async function(){var dl=null,err=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){err=e}
+if(!dl){toast('Excel download is not available in this view'+(err?' ('+(err.code||err.message||err)+')':'')+'. Please open the page in Chrome or Edge on a computer and try again.',12000);return null}
+return{save:function(o){toast('Confirm the download in the prompt that appears…',6000);return dl.save(o).then(function(r){toast('Saved: '+o.filename,5000);return r},function(e){if(!(e&&e.code==='declined'))toast('Could not save the file ('+((e&&(e.code||e.message))||e)+')',12000);else toast('Download cancelled',3000);throw e})}}}})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#1d2330;--mu:#6b7385;--bd:#dfe3ea;--ac:#1f6feb;--bad:#c62828;--ok:#2e7d32;--hd:#eef1f6}
+@media(prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1c2029;--tx:#e6e9ef;--mu:#98a1b3;--bd:#2d3340;--ac:#5b9bff;--bad:#ff7b72;--ok:#6fcf7a;--hd:#242a35}}
+*{box-sizing:border-box}body{margin:0;font:14px Arial,sans-serif;background:var(--bg);color:var(--tx)}
+a{color:inherit;text-decoration:none}
+#home{max-width:900px;margin:auto;padding:60px 20px;text-align:center}
+#home h1{font-size:28px;margin:0 0 6px}#home p{color:var(--mu);margin:0 0 32px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.opt{display:block;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:28px 18px;cursor:pointer;font-size:17px;font-weight:700;transition:.15s}
+.opt:hover{border-color:var(--ac);transform:translateY(-2px)}
+.opt i{display:block;font-style:normal;width:34px;height:34px;line-height:34px;margin:0 auto 12px;border-radius:50%;background:var(--ac);color:#fff}
+.opt small{display:block;font-weight:400;color:var(--mu);font-size:12px;margin-top:6px}
+header{padding:12px 20px;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+h2{font-size:18px;margin:0;flex:1}main{padding:16px 20px;max-width:1600px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:12px;margin-bottom:14px}
+.ups{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:8px}
+.up b{display:block;margin-bottom:4px}.up small{color:var(--mu);display:block;margin-top:4px;min-height:16px}
+input,select,button{font:inherit;padding:6px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx)}
+button{cursor:pointer;background:var(--ac);color:#fff;border-color:var(--ac)}
+.up input[type=file]{width:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.k{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px}.k span{color:var(--mu);font-size:12px}.k div{font-size:20px;font-weight:700;margin-top:2px}
+.fl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wrap{overflow:auto;max-height:70vh;border:1px solid var(--bd);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:1000px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{position:sticky;top:0;background:#1f4e78;color:#fff;cursor:pointer;text-align:center;z-index:2}
+thead tr:nth-child(2) th{top:29px;cursor:default;padding:3px 4px}thead tr:nth-child(2) input{width:100%;min-width:60px;padding:3px 5px}
+td.n{text-align:right}tr.tot td{position:sticky;top:62px;background:var(--hd);font-weight:700;z-index:1}
+td input{width:100%;min-width:110px;padding:3px 5px}td input.o{width:70px;text-align:right;min-width:0}
+.bad{color:var(--bad);font-weight:700}
+#msg{padding:8px 12px;border-radius:6px;background:var(--hd);margin-bottom:12px;display:none}
+.hide{display:none}
+
+.back{padding:10px 20px;background:#fff;border-bottom:1px solid #dfe3ea}.back a{color:#1f6feb;font-weight:600}
+#credit{--bg:#f6f7f9;--card:#fff;--tx:#1b2430;--mu:#5d6b7c;--bd:#d9dee5;--ac:#1d5fd1;--er:#b3261e;--wr:#8a5a00;--ok:#1a7f45;background:var(--bg);color:var(--tx);min-height:100vh;font:15px/1.5 system-ui,"Noto Sans Tamil","Nirmala UI",sans-serif}
+@media(prefers-color-scheme:dark){#credit{--bg:#12161c;--card:#1b2230;--tx:#e8edf3;--mu:#98a6b8;--bd:#2d3748;--ac:#6ea3ff;--er:#ff8a80;--wr:#f2c260;--ok:#6fd49a;color-scheme:dark}
+#deposit{--bg:#0f131a;--card:#181e28;--text:#e8ebf1;--mute:#98a2b3;--line:#2c3544;--pri:#6b94ff;--priT:#0b1220;--ok:#6ce9a6;--warn:#fda29b}.back{background:#1c2029;border-color:#2d3340}.back a{color:#5b9bff}}
+#credit main{max-width:860px;margin:0 auto;padding:20px 16px 40px}#credit h1{font-size:22px;margin:0 0 4px}#credit p.s{color:var(--mu);margin:0 0 18px}
+#credit .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
+#credit .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+#credit label.drop{display:block;border:2px dashed var(--bd);border-radius:10px;padding:16px;cursor:pointer;text-align:center}
+#credit label.drop.has{border-style:solid;border-color:var(--ok)}#credit label.drop b{display:block;margin-bottom:4px}#credit label.drop span{color:var(--mu);font-size:13px;word-break:break-all}
+#credit input[type=file]{display:none}#credit input[type=date]{font:inherit;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+#credit button{font:inherit;font-weight:600;padding:10px 18px;border-radius:8px;border:0;background:var(--ac);color:#fff;cursor:pointer}
+#credit button:disabled{opacity:.45;cursor:not-allowed}#credit button.alt{background:var(--ok)}
+#credit .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#credit table{width:100%;min-width:0;border-collapse:collapse}#credit td,#credit th{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top;white-space:normal;position:static;background:none;cursor:default}
+#credit td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#credit .wrap{overflow-x:auto;max-height:none;border:0;border-radius:0}
+#credit ul{margin:0;padding-left:20px}#credit li.e{color:var(--er)}#credit li.w{color:var(--wr)}#credit .src{color:var(--mu);font-size:12px}#credit h2{font-size:16px;margin:0 0 10px;flex:none}
+#deposit{--bg:#f6f7f9;--card:#fff;--text:#1b2230;--mute:#667085;--line:#dde1e8;--pri:#1d4ed8;--priT:#fff;--ok:#067647;--warn:#b42318;background:var(--bg);color:var(--text);min-height:100vh;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#deposit main{max-width:640px;margin:0 auto;padding:20px 16px 60px}#deposit h1{font-size:22px;margin:0 0 4px}#deposit .sub{color:var(--mute);margin:0 0 16px}
+#deposit .drop{border:2px dashed var(--line);background:var(--card);border-radius:12px;padding:26px;text-align:center;cursor:pointer}#deposit .drop.over{border-color:var(--pri)}#deposit .drop b{display:block;font-size:16px}
+#deposit .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+#deposit button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 16px;border-radius:8px;cursor:pointer}
+#deposit button.p{background:var(--pri);color:var(--priT);border-color:var(--pri);font-weight:600}#deposit button:disabled{opacity:.5;cursor:not-allowed}
+#deposit .sum{color:var(--mute);margin-left:auto}#deposit .row{display:flex;gap:10px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:6px}
+#deposit .row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#deposit .st{white-space:nowrap;color:var(--mute);font-weight:400}#deposit .st.ok{color:var(--ok)}#deposit .st.bad{color:var(--warn)}
+#deposit .priv{font-size:12.5px;color:var(--mute);margin-top:22px}
+.sa{color:var(--ok);font-weight:700}.so{color:#b7791f;font-weight:700}.sb{color:var(--bad);font-weight:700}
+.chip{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:4px 12px}.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+
+body.hb{background:radial-gradient(circle at 15% 20%,rgba(99,102,241,.55),transparent 45%),radial-gradient(circle at 85% 25%,rgba(6,182,212,.45),transparent 45%),radial-gradient(circle at 50% 100%,rgba(236,72,153,.35),transparent 50%),linear-gradient(135deg,#0b1020,#1e1b4b 55%,#0f172a);background-attachment:fixed;color:#fff}
+body.hb #home h1{color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.35)}body.hb #home p{color:rgba(255,255,255,.75)}
+body.hb .opt{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+body.hb .opt:hover{background:rgba(255,255,255,.2);border-color:#fff}body.hb .opt small{color:rgba(255,255,255,.75)}body.hb .opt i{background:linear-gradient(135deg,#6366f1,#06b6d4)}
+#top{position:fixed;top:12px;right:16px;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:8px 14px;color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);z-index:5;font-size:13px}
+#top button{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4);padding:4px 10px}
+#login{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 15% 20%,rgba(99,102,241,.55),transparent 45%),radial-gradient(circle at 85% 25%,rgba(6,182,212,.45),transparent 45%),linear-gradient(135deg,#0b1020,#1e1b4b 55%,#0f172a)}
+.lg{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:32px;width:min(380px,90vw);color:#fff;display:flex;flex-direction:column;gap:12px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.lg h1{font-size:20px;margin:0}.lg p{margin:0 0 6px;color:rgba(255,255,255,.75)}.lg input{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3);padding:10px}.lg input::placeholder{color:rgba(255,255,255,.6)}
+.lg button{padding:10px;background:linear-gradient(135deg,#6366f1,#06b6d4);border:0}#lg_e{color:#fecaca;min-height:18px;font-size:13px}
+
+#app{display:flex;min-height:100vh}
+#side{position:sticky;top:0;align-self:flex-start;height:100vh;width:264px;flex:0 0 264px;overflow-y:auto;background:linear-gradient(180deg,#0b1020,#1e1b4b 70%,#0f172a);color:#fff;display:flex;flex-direction:column;z-index:30}
+#content{flex:1;min-width:0}
+#side .brand{display:flex;gap:10px;align-items:center;padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+#side .brand b{display:block;font-size:15px}#side .brand small{color:rgba(255,255,255,.65)}
+#side .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:700}
+#side .menu2{padding:8px 0;flex:1}
+#side a.mi{display:flex;gap:10px;align-items:center;padding:10px 16px;color:rgba(255,255,255,.78);border-left:3px solid transparent;font-size:14px}
+#side a.mi:hover{background:rgba(255,255,255,.08);color:#fff}
+#side a.mi.on{background:rgba(255,255,255,.15);color:#fff;border-left-color:#06b6d4;font-weight:700}
+#side a.sub{padding:7px 16px 7px 52px;font-size:13px}
+#side .num{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#06b6d4);display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:0 0 24px}
+#side #top{position:static;margin:10px 12px 14px;flex-direction:column;align-items:flex-start;gap:8px;font-size:12px}
+#menuBtn{display:none;position:fixed;top:10px;left:10px;z-index:40;background:#1e1b4b;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 12px;font-size:18px}
+.back{display:none!important}
+#content #home{padding-top:50px}
+@media(max-width:900px){#menuBtn{display:block}#side{position:fixed;left:-280px;top:0;transition:left .2s}#side.open{left:0;box-shadow:0 0 40px rgba(0,0,0,.5)}#content main,#content #home{padding-top:48px}}
+
+/* ===== uniform typography for every page ===== */
+:root{--ff:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+html,body,button,input,select,textarea{font-family:var(--ff)!important}
+body{font-size:14px;line-height:1.45}
+#credit,#deposit{font-family:var(--ff)!important;font-size:14px!important;line-height:1.45!important}
+#content h1,#content h2{font-size:20px!important;font-weight:700!important;line-height:1.3;letter-spacing:0;text-transform:capitalize}
+#content h2 small,#credit p.s,#deposit .sub{font-size:13px!important;font-weight:400!important;text-transform:none}
+#content h3{font-size:16px!important;font-weight:700!important;text-transform:capitalize}
+#content button,.chip,#side a.mi{text-transform:capitalize}
+#content button{font-size:14px!important;font-weight:600!important}
+#content label,#content .up>b,#content .card>b,#content summary b{text-transform:capitalize}
+#content select,#content option{text-transform:capitalize}
+.k span{text-transform:capitalize;font-size:12px}
+#content th,#credit th{font-size:12px!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.3px;text-align:center}
+#credit th{background:#1f4e78!important;color:#fff!important}
+#content td{font-size:13px}
+#content tbody td{text-transform:uppercase}
+#content td input,#content td select{text-transform:none}
+</style></head><body>
+<div id="login"><div class="lg"><h1>Chemi Cotex – Dodoma Branch</h1><p>Please sign in to continue</p><input id="lg_u" placeholder="User name" autocomplete="username"><input id="lg_p" type="password" placeholder="Password" autocomplete="current-password"><button id="lg_b">Sign in</button><div id="lg_e"></div></div></div>
+
+<button id="menuBtn" aria-label="Menu">☰</button>
+<div id="app"><nav id="side"><div class="brand"><span class="logo">CC</span><div><b>Chemi Cotex</b><small>Dodoma Branch</small></div></div>
+<div class="menu2">
+<a class="mi" href="#home"><span class="num">⌂</span>Home</a>
+<a class="mi" href="#stock"><span class="num">1</span>Stock Reconciliation</a>
+<a class="mi" href="#credit"><span class="num">2</span>Credit Billing Form</a>
+<a class="mi" href="#deposit"><span class="num">3</span>Deposit Slip Reader</a>
+<a class="mi" href="#scheme"><span class="num">5</span>Scheme Calculator</a>
+<a class="mi" href="#fuel"><span class="num">6</span>Fuel Reconciliation</a>
+<a class="mi" href="#proforma"><span class="num">7</span>Proforma Invoice</a>
+<a class="mi" href="#requisition"><span class="num">8</span>Stock Requisition</a>
+<a class="mi" href="#achieve"><span class="num">9</span>Sales Target Achievement</a>
+</div><div id="top"><span id="clk"></span><button id="lo">Logout</button></div></nav>
+<div id="content">
+<section id="home"></section>
+
+<section id="stock" class="hide">
+<main>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><h2 style="flex:1">Stock Reconciliation <small style="font-weight:400;color:var(--mu)">physical + damage / expiry / sample vs ERP</small></h2><button id="k_x">Download Excel report</button></div>
+<div id="k_msg" style="display:none;padding:8px 12px;border-radius:6px;background:var(--hd);margin-bottom:12px"></div>
+<div class="card"><div class="ups">
+<div class="up"><b>1. Daily stock count documents</b><small style="min-height:0">photos, PDF or Excel of the count sheets (one or many)</small><input type="file" id="k_f1" accept="image/*,.pdf,application/pdf,.xlsx,.xls,.csv" multiple><small id="k_s1"></small></div>
+<div class="up"><b>2. Damage / expiry / sample</b><small style="min-height:0">Excel file</small><input type="file" id="k_f2" accept=".xlsx,.xls"><small id="k_s2"></small></div>
+<div class="up"><b>3. ERP stock</b><small style="min-height:0">Excel file</small><input type="file" id="k_f3" accept=".xlsx,.xls"><small id="k_s3"></small></div></div>
+<div class="fl" style="margin-top:12px"><label>Stock date <input type="date" id="k_dt"></label>
+<label>GRP column shows <select id="k_grp"><option value="sc">Sub class</option><option value="c">Class</option><option value="g">Product group</option></select></label>
+<button id="k_clr" style="background:var(--card);color:var(--bad);border-color:var(--bd)">Clear scanned counts</button></div></div>
+<details class="card" id="k_rev"><summary style="cursor:pointer"><b>Scanned count lines</b> <span id="k_cnt" style="color:var(--mu)"></span> — check and correct here before reading the report</summary>
+<div class="wrap" style="max-height:40vh;margin-top:8px"><table style="min-width:0"><thead><tr><th style="position:static">FG code</th><th style="position:static">Description</th><th class="n" style="position:static">Cartons</th><th class="n" style="position:static">Loose pcs</th><th style="position:static">Document</th><th style="position:static"></th></tr></thead><tbody id="k_cb"></tbody></table></div>
+<button id="k_add" style="margin-top:8px">+ Add line</button></details>
+<div class="kpis" id="k_kp"></div>
+<div class="card" style="margin-top:14px"><div class="fl"><select id="k_fg"></select><select id="k_fc"></select><select id="k_fs"></select><select id="k_fb"></select>
+<input id="k_q" placeholder="Search FG code / description" size="26"><label><input type="checkbox" id="k_df"> Differences only</label><span id="k_n" style="color:var(--mu)"></span></div></div>
+<div class="wrap"><table style="min-width:1050px"><thead id="k_th"></thead><tbody id="k_tb"></tbody></table></div>
+</main></section>
+
+
+
+<section id="credit" class="hide"><div class="back"><a href="#home">← Home</a></div>
+<main>
+<h1>Credit Billing Form</h1>
+<p class="s">Upload the Customer Ledger and Customer Ageing PDFs → analyse → download the Excel file.</p>
+<div class="card">
+<div class="grid">
+<label class="drop" id="d1"><b>1. Customer Ledger PDF</b><span id="n1">Click to choose a file</span><input type="file" id="f1" accept="application/pdf"></label>
+<label class="drop" id="d2"><b>2. Customer Ageing PDF</b><span id="n2">Click to choose a file</span><input type="file" id="f2" accept="application/pdf"></label>
+</div>
+<div class="row"><label>Form date (today): <input type="date" id="dt"></label><button id="go" disabled>Analyse</button></div>
+</div>
+<div id="out"></div>
+</main></section>
+<section id="deposit" class="hide"><div class="back"><a href="#home">← Home</a></div>
+<main>
+<h1>Deposit Slip Reader</h1>
+<p class="sub">Upload deposit slips, then download the slip list or the journal lines for the ERP import.</p>
+<div class="drop" id="drop" tabindex="0"><b>Click to choose slips, or drop them here</b><span class="sub">Photos or screenshots (JPG, PNG, WebP) · one slip per image · several at once</span></div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<div class="bar">
+<button class="p" id="dl" disabled>Download Excel (.xlsx)</button>
+<button class="p" id="dj" disabled>Download Journal Lines (.xlsx)</button>
+<button id="clr" disabled>Clear all</button>
+<span class="sum" id="sum"></span>
+</div>
+<div class="bar" style="margin-top:0"><label>Document type <input id="dj_doc" size="9"></label><label>Branch code <input id="dj_br" size="5"></label><label>Division code <input id="dj_dv" size="6"></label><label>Bal. account no. <input id="dj_bal" size="9"></label></div>
+<div id="list"></div><div id="jp"></div>
+<p class="priv">Privacy: nothing is saved by this page. Slips and records exist only in this browser tab and disappear when you close or reload it. Each slip image is sent to Claude through your claude.ai session to be read.</p>
+</main></section>
+<script>(function(){
+const LIM={DOD007:["LOMBURI STORE WENSESLAND",21e6],DOD018:["KONDO SHOP",12e6],DOD021:["AGATHA SHOP",34e6],DOD023:["CHINTPURNI JAI MAA TRADING STORES",25e6],DOD024:["SHOPPERS SUPERMARKET DODOMA BRANCH",5e6],DOD026:["LOMBURI STORE WENSESLAND -CBD",10e6],DOD027:["AGATHA SHOP - CHAI BORA",5e6],DOD029:["CHINTPURNI JAI MAA TRADING STORES - CHAI BORA",5e6],DOD032:["ISMAEL ALLY NG’IMBA",2e6],DOD033:["CHAIBORA LIMITED",null],DOD036:["KWAY SHOP",25e6],DOD041:["BAFANA TRADERS COMPANY LIMITED",44e6],DOD042:["BAFANA TRADERS COMPANY LIMITED(CBD)",20e6],DOD043:["KWAY SHOP (CBD)",5e6]};
+const $=i=>document.getElementById(i);let files={},result=null,dl=null;
+try{pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js"}catch(e){}
+try{window.claude&&__dlUse().then(d=>dl=d).catch(()=>{})}catch(e){}
+const td=new Date();$("dt").value=td.getFullYear()+"-"+String(td.getMonth()+1).padStart(2,"0")+"-"+String(td.getDate()).padStart(2,"0");
+[1,2].forEach(k=>$("f"+k).addEventListener("change",e=>{const f=e.target.files[0];files[k]=f||null;$("n"+k).textContent=f?f.name:"Click to choose a file";$("d"+k).classList.toggle("has",!!f);$("go").disabled=!(files[1]&&files[2])}));
+const num=s=>parseFloat(String(s).replace(/,/g,""));
+const nums=s=>s.match(/-?[\d,]+\.\d\d/g).map(num);
+const fmt=v=>v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const ok2=(a,b)=>Math.abs(a-b)<0.01;
+async function pdfText(file){const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const out=[];
+for(let p=1;p<=pdf.numPages;p++){const tc=await(await pdf.getPage(p)).getTextContent();const r={};
+tc.items.forEach(i=>{const y=Math.round(i.transform[5]/4);(r[y]=r[y]||[]).push(i)});
+Object.keys(r).sort((a,b)=>b-a).forEach(y=>out.push(r[y].sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str).join(" ")))}
+return out.join("\n").replace(/\s+/g," ").trim()}
+function parseLedger(t,E){const L={rows:[]};const m=t.match(/\b([A-Z]{3}\d{3})\s+(.*?)\s+(-?[\d,]+\.\d\d)/);
+if(!m){E.push("Ledger: Could not read the customer code / opening balance.");return L}
+L.code=m[1];L.name=m[2].trim();L.open=num(m[3]);
+const pm=t.match(/Date:\s*(\d\d)\/(\d\d)\/(\d\d)\.\.(\d\d)\/(\d\d)\/(\d\d)/);if(pm)L.period=[new Date(2000+ +pm[3],pm[2]-1,+pm[1]),new Date(2000+ +pm[6],pm[5]-1,+pm[4])];
+const re=/([A-Z0-9]+\/\d+\/\d+)\s+(?:[^\d]*?)(\d{2})\/(\d{2})\/(\d{4})\s+((?:-?[\d,]+\.\d\d\s+){4}-?[\d,]+\.\d\d)/g;let x;
+while((x=re.exec(t))){const n=nums(x[5]);L.rows.push({doc:x[1],date:new Date(+x[4],x[2]-1,+x[3]),inv:n[0],dro:n[1],pay:n[2],cro:n[3],bal:n[4]})}
+const tt=t.match(/Customer Total\s+((?:-?[\d,]+\.\d\d\s*){5})/);if(tt){const n=nums(tt[1]);L.tot={inv:n[0],dro:n[1],pay:n[2],cro:n[3],bal:n[4]}}
+if(!L.rows.length)E.push("Ledger: no invoice/payment rows found.");
+if(!tt)E.push("Ledger: ‘Customer Total’ row not found.");return L}
+function parseAgeing(t,E){const A={rows:[]};const c=t.match(/No\.:\s*([A-Z]{3}\d{3})/);if(!c){E.push("Ageing: could not read the customer code.");return A}A.code=c[1];
+const n=t.match(/Customer\s+[A-Z]{3}\d{3}\s+(.*?)\s+Credit Limit/);if(n)A.name=n[1].trim();
+const l=t.match(/Credit Limit\(LCY\)\s+([\d,]+\.\d\d)/);if(l)A.limit=num(l[1]);
+const a=t.match(/AS ON\s+(\d\d)\/(\d\d)\/(\d\d)/);if(a)A.asOn=new Date(2000+ +a[3],a[2]-1,+a[1]);
+const re=/(\d{2})-(\d{2})-(\d{4})\s+(\S+)\s+(Invoice|Payment|Credit Memo|Refund|Finance Charge Memo|Reminder)\s+((?:-?[\d,]+\.\d\d\s+){5}-?[\d,]+\.\d\d)\s+(\d+)/g;let x;
+while((x=re.exec(t))){const v=nums(x[6]);A.rows.push({date:new Date(+x[3],x[2]-1,+x[1]),doc:x[4],type:x[5],bal:v[3],days:+x[7]})}
+const tt=t.match(/Customer Total\s+((?:-?[\d,]+\.\d\d\s*){6})/);if(tt)A.total=nums(tt[1])[3];
+if(!A.rows.length)E.push("Ageing: no rows found.");return A}
+function analyse(L,A,rd,E,W){
+if(L.code&&A.code&&L.code!==A.code)E.push(`Customer code mismatch: Ledger ${L.code} ≠ Ageing ${A.code}`);
+const code=L.code||A.code;if(!code)return null;
+let name=A.name||L.name||(LIM[code]&&LIM[code][0]);
+if(A.name&&L.name&&!A.name.toUpperCase().replace(/\s/g,"").startsWith(L.name.toUpperCase().replace(/\s/g,"")))W.push(`Customer name differs: Ledger “${L.name}”, Ageing “${A.name}”`);
+let limit=LIM[code]?LIM[code][1]:undefined;
+if(!LIM[code]){if(A.limit){limit=A.limit;W.push(`${code} is not in the limit list; used the Ageing PDF limit ${fmt(A.limit)}.`)}else E.push(`Credit limit not found for ${code}.`)}
+else if(limit==null)E.push(`${code} (${LIM[code][0]}) – limit is blank in the limit list; credit limit unknown.`);
+else if(A.limit&&!ok2(A.limit,limit))W.push(`Limit differs: list ${fmt(limit)}, Ageing PDF ${fmt(A.limit)}`);
+const outst=L.tot?L.tot.bal:(L.rows.length?L.rows[L.rows.length-1].bal:null);
+if(L.tot&&L.open!=null){const calc=L.open+L.tot.inv+L.tot.dro-L.tot.pay-L.tot.cro;if(!ok2(calc,L.tot.bal))E.push(`Ledger does not balance: Opening + Dr − Cr = ${fmt(calc)}, Closing ${fmt(L.tot.bal)}`);
+const si=L.rows.reduce((s,r)=>s+r.inv,0);if(!ok2(si,L.tot.inv))W.push(`Sum of invoices read ${fmt(si)} ≠ Customer Total ${fmt(L.tot.inv)} (some rows may be missing)`)}
+if(A.total!=null&&outst!=null&&!ok2(A.total,outst))W.push(`Ageing total ${fmt(A.total)} ≠ Ledger closing ${fmt(outst)}`);
+if(A.rows.length&&A.total!=null){const s=A.rows.reduce((q,r)=>q+r.bal,0);if(!ok2(s,A.total))W.push(`Ageing rows sum ${fmt(s)} ≠ Customer Total ${fmt(A.total)}`)}
+if(A.asOn&&A.asOn.toDateString()!==rd.toDateString())W.push(`Ageing date (${A.asOn.toLocaleDateString("en-GB")}) ≠ form date (${rd.toLocaleDateString("en-GB")})`);
+if(L.period){const ps=new Date(rd.getFullYear(),rd.getMonth()-1,1);if(L.period[0]>ps)E.push("Ledger period does not fully cover the previous month.");if(L.period[1]<rd)W.push("Ledger period ends before the form date.")}
+else W.push("Could not read the ledger period (Date: ..).");
+const cm=rd.getMonth(),cy=rd.getFullYear(),pm=new Date(cy,cm-1,1);
+const inM=(d,m,y)=>d.getMonth()===m&&d.getFullYear()===y;
+const sum=(m,y,k)=>L.rows.filter(r=>inM(r.date,m,y)).reduce((s,r)=>s+r[k],0);
+const over=A.rows.filter(r=>r.days>=30);const hi=over.reduce((b,r)=>!b||r.days>b.days?r:b,null);
+return{code,name,limit,outst,overdue:over.reduce((s,r)=>s+r.bal,0),highest:hi?hi.bal:0,hiDoc:hi,
+payCur:sum(cm,cy,"pay"),billCur:sum(cm,cy,"inv"),payPrev:sum(pm.getMonth(),pm.getFullYear(),"pay"),billPrev:sum(pm.getMonth(),pm.getFullYear(),"inv"),L,A,rd}}
+$("go").onclick=async()=>{const o=$("out");o.innerHTML='<div class="card">Analysing…</div>';const E=[],W=[];result=null;
+try{const [t1,t2]=await Promise.all([pdfText(files[1]),pdfText(files[2])]);
+if(t1.length<30)E.push("The Ledger PDF has no text (it may be a scanned image).");if(t2.length<30)E.push("The Ageing PDF has no text (it may be a scanned image).");
+if(!E.length){if(!/Customer Ledger/i.test(t1))W.push("The first file does not look like a ‘Customer Ledger’ – please check it is the right file.");if(!/AGEWISE|AGEING/i.test(t2))W.push("The second file does not look like an ‘Ageing’ report – please check it is the right file.");
+const rd=new Date($("dt").value+"T00:00:00");const L=parseLedger(t1,E),A=parseAgeing(t2,E);
+if(!E.length)result=analyse(L,A,rd,E,W)}}catch(e){E.push("Error reading PDF: "+(e.message||e))}
+render(E,W)};
+function render(E,W){const o=$("out");let h="";const r=result;
+if(E.length||W.length)h+=`<div class="card"><h2>Validation results</h2><ul>${E.map(x=>`<li class="e">❌ ${esc(x)}</li>`).join("")}${W.map(x=>`<li class="w">⚠️ ${esc(x)}</li>`).join("")}</ul></div>`;
+if(r&&!E.length){const f=v=>v?fmt(v):"-";const hd=r.hiDoc?` <span class="src">(${r.hiDoc.days} days, ${esc(r.hiDoc.doc)})</span>`:"";
+const R=[["Date",r.rd.toLocaleDateString("en-GB"),""],["Branch","Dodoma",""],["Name of Credit Customer",esc(r.name),"Ageing/Ledger"],["CODE",r.code,"Ledger"],["Total Credit Limit",fmt(r.limit),"Limit list"],["Total Outstanding Amount as on Date",fmt(r.outst),"Ledger – Cl Balance"],["Total Overdue Outstanding Amount as on Date",f(r.overdue),"Ageing – 30+ days"],["Highest Overdue Outstanding Days as on Date",f(r.highest)+hd,"Ageing – oldest row"],["Total Payment Received in Current Month",f(r.payCur),"Ledger"],["Total Billing Done in Current Month",f(r.billCur),"Ledger"],["Total Payment Received in Previous Month",f(r.payPrev),"Ledger"],["Total Billing Done in Previous Month",f(r.billPrev),"Ledger"],["Request for Billing Amount","-","Left blank"],["BM / SS Remarks for Overdue Outstanding collection","","Left blank"]];
+h+=`<div class="card"><h2>Credit Billing Form – Preview</h2><div class="wrap"><table>${R.map(x=>`<tr><td>${x[0]}</td><td class="n">${x[1]}</td><td class="src">${x[2]}</td></tr>`).join("")}</table></div><div class="row"><button class="alt" id="dlb">Download Excel</button><span class="src" id="dlm"></span></div></div>`}
+o.innerHTML=h;const b=$("dlb");if(b)b.onclick=download}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function download(){const r=result,m=$("dlm");m.textContent="Preparing Excel…";
+try{const NF='#,##0.00;-#,##0.00;"-"',bd={top:{style:"thin"},left:{style:"thin"},bottom:{style:"thin"},right:{style:"thin"}};
+const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Credit Billing Form");ws.columns=[{width:58},{width:36}];
+ws.mergeCells("A1:B1");const t=ws.getCell("A1");t.value="Credit Billing Form";t.font={bold:true,size:14};t.alignment={horizontal:"center"};t.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFD9E2F3"}};
+const rows=[["Date",r.rd.toLocaleDateString("en-GB")],["Branch","Dodoma"],["Name of Credit Customer",r.name],["CODE",r.code],["Total Credit Limit",r.limit],["Total Outstanding Amount as on Date",r.outst],["Total Overdue Outstanding Amount as on Date",r.overdue],["Highest Overdue Outstanding Days as on Date",r.highest],["Total Payment Received in Current Month",r.payCur],["Total Billing Done in Current Month",r.billCur],["Total Payment Received in Previous Month",r.payPrev],["Total Billing Done in Previous Month",r.billPrev],["Request for Billing Amount",null],["BM / SS Remarks for Overdue Outstanding collection",null]];
+rows.forEach((x,i)=>{const row=ws.getRow(i+2);row.values=x;row.height=22;row.getCell(1).font={bold:true};row.getCell(1).alignment={vertical:"middle",wrapText:true};
+const c=row.getCell(2);c.alignment={horizontal:"right",vertical:"middle",wrapText:true};if(typeof x[1]==="number")c.numFmt=NF;[1,2].forEach(k=>row.getCell(k).border=bd)});
+ws.getRow(15).getCell(2).numFmt=NF;ws.getRow(15).getCell(2).value=null;
+const w2=wb.addWorksheet("Ledger Detail");w2.addRow(["Document No","Date","Invoice","Others (Dr)","Payment","Others (Cr)","Cl Balance"]);
+w2.addRow(["Opening balance","","","","","",r.L.open]);r.L.rows.forEach(x=>w2.addRow([x.doc,x.date.toLocaleDateString("en-GB"),x.inv,x.dro,x.pay,x.cro,x.bal]));
+if(r.L.tot)w2.addRow(["Customer Total","",r.L.tot.inv,r.L.tot.dro,r.L.tot.pay,r.L.tot.cro,r.L.tot.bal]);
+const w3=wb.addWorksheet("Ageing Detail");w3.addRow(["Post Date","Document No","Doc. Type","Balance (LCY)","Days","30+ days?"]);
+r.A.rows.forEach(x=>w3.addRow([x.date.toLocaleDateString("en-GB"),x.doc,x.type,x.bal,x.days,x.days>=30?"Yes":"No"]));
+if(r.A.total!=null)w3.addRow(["Customer Total","","",r.A.total]);
+[w2,w3].forEach(w=>{w.getRow(1).font={bold:true};w.columns.forEach(c=>c.width=18);w.eachRow(row=>row.eachCell(c=>{if(typeof c.value==="number"&&c.col>2&&!(w===w3&&c.col===5))c.numFmt=NF}))});w2.getColumn(7).numFmt=NF;
+const buf=await wb.xlsx.writeBuffer();const name=`Credit_Billing_Form_${r.code}_${r.rd.toLocaleDateString("en-GB").replace(/\//g,"-")}.xlsx`;
+if(!dl){m.textContent="Download is not available in this view – open the artifact in claude.ai or the Claude app.";return}
+await dl.save({filename:name,data:new Uint8Array(buf)});m.textContent="Saved ✔"}
+catch(e){m.textContent=(e&&e.code==="declined")?"Download cancelled.":"Error creating Excel: "+((e&&e.message)||e)}}
+
+})();</script>
+<script>(function(){
+const COLS=["Deposit Bank","Code","Deposit Date","Deposit Amount","Depositor Name","Reference Number","Reference Number 2","Reference Number 3","Account Number","Account Name"];
+let recs=[],busy=false,sample=null,dlcap=null,imgOK=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clean=v=>{v=String(v??"").trim();return /^(unclear|not visible|n\/a|none|null)/i.test(v)?"":v;};
+const EXPACC={"NMB Bank":"20103500497","NBC Bank":"011103018025"};
+function dateOnly(s){
+  const d=clean(s).replace(/[\s,T]+\d{1,2}[:.]\d{2}([:.]\d{2})?\s*([AaPp]\.?[Mm]\.?)?.*$/,"").trim();
+  const p=n=>String(n).padStart(2,"0");
+  let m=d.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})$/);
+  if(m)return p(m[1])+"-"+p(m[2])+"-"+(m[3].length===2?"20"+m[3]:m[3]);
+  m=d.match(/^(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})$/);
+  if(m)return p(m[3])+"-"+p(m[2])+"-"+m[1];
+  return d;
+}
+function amountOnly(s){
+  const t=String(s||"").replace(/,/g,"").replace(/[^\d.]/g,"");
+  if(!t||isNaN(Number(t)))return "";
+  return Number(t);
+}
+function render(){
+  $("list").innerHTML=recs.map(r=>`<div class="row"><span>${esc(r.name)}</span><span class="st ${r.state==="done"?"ok":r.state==="fail"?"bad":""}">${r.state==="done"?"Done":r.state==="fail"?"Could not read — upload again":"Reading…"}</span></div>`).join("");
+  const done=recs.filter(r=>r.state==="done").length;
+  $("sum").textContent=recs.length?`${done} of ${recs.length} read`:"";
+  $("dl").disabled=busy||!done;
+  $("clr").disabled=busy||!recs.length;
+  $("dj").disabled=busy||!done;renderJ();
+}
+$("clr").onclick=()=>{if(!busy){recs=[];render();}};
+const dz=$("drop"),fi=$("file");
+dz.onclick=()=>fi.click();
+dz.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fi.click();}};
+fi.onchange=()=>{addFiles([...fi.files]);fi.value="";};
+dz.ondragover=e=>{e.preventDefault();dz.classList.add("over");};
+dz.ondragleave=()=>dz.classList.remove("over");
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove("over");addFiles([...e.dataTransfer.files]);};
+async function shrink(file){
+  const bm=await createImageBitmap(file);const s=Math.min(1,1800/Math.max(bm.width,bm.height));
+  const c=document.createElement("canvas");c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);
+  c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+  return new Promise(res=>c.toBlob(res,"image/jpeg",0.9));
+}
+const PROMPT=`You are reading ONE Tanzanian bank deposit slip image (NMB Bank or NBC Bank). Return ONLY a JSON object, no other text, with these keys:
+"bank": "NMB Bank" or "NBC Bank" (judge by logo/printed bank name), else ""
+"date": deposit DATE ONLY, written as dd-mm-yyyy (two-digit day, two-digit month, four-digit year, separated by hyphens; convert month names to numbers). Slips use day first. Do NOT include any time of day. If the day/month order is genuinely ambiguous or unreadable, use "".
+"amount": the deposit amount figure only, digits and decimals exactly as written. Do NOT include any currency text such as TZS or TSH.
+"depositor": the depositor name, or the description / narration / paid-by text if the slip has no depositor name (NMB slips often have a description instead). Copy exactly.
+"refs": array of strings. NBC slips: the single bank reference or transaction number. NMB slips: ALL reference / transaction numbers printed on the slip (usually 3), in the order printed, each copied exactly.
+"accNo": the account number the money was deposited INTO, exactly as written
+"accName": the account name the money was deposited INTO, exactly as written
+"mainRef": the ONE reference to use when posting this deposit in the ERP journal, copied exactly: NBC slips - the "Reference No."; NMB Wakala or agent receipts - the "CORE REF" (not TXN REF and not GATEWAY REF); NMB mobile-app transfer screenshots - the "Namba ya Kumbukumbu" number
+Rules: copy characters exactly; never guess or complete missing characters. If a field is blurry, covered, cut off or not on the slip, use "" (empty string; for refs, use "" for a missing entry). Do not use one field to fill another, except depositor/description as described.`;
+async function addFiles(files){
+  files=files.filter(f=>f.type.startsWith("image/")||/\.(jpe?g|png|webp)$/i.test(f.name));
+  if(!files.length)return;
+  const batch=files.map(f=>({name:f.name,file:f,state:"wait"}));
+  recs.push(...batch);busy=true;render();
+  for(const r of batch){
+    try{
+      if(!sample||!imgOK)throw new Error("unavailable");
+      const o=await sample.json(PROMPT,{images:[await shrink(r.file)],cache:false,modelTier:"default"});
+      const refs=(Array.isArray(o.refs)?o.refs:[o.refs]).map(clean);
+      const nmb=/nmb/i.test(o.bank||""),nbc=/nbc/i.test(o.bank||"");
+      r.row=[nmb?"NMB Bank":nbc?"NBC Bank":"",nmb?"BLC003":nbc?"BLC001":"",dateOnly(o.date),amountOnly(clean(o.amount)),clean(o.depositor),
+        refs[0]||"",nmb?(refs[1]||""):"",nmb?(refs[2]||""):"",clean(o.accNo),clean(o.accName)];
+      const ea=EXPACC[r.row[0]],an=String(r.row[9]).replace(/\D/g,"");
+      r.off=!!an&&(!ea||an!==ea);
+      {const ne=refs.filter(Boolean),dep=clean(o.depositor),bm=dep.match(/\b(\d{3})\b/);r.ext=clean(o.mainRef)||(nbc?(refs[0]||""):(ne.length>=3?ne[2]:(refs[0]||"")));r.br=bm?bm[1]:"";r.first=(dep.replace(/\b\d{3}\b/g," ").replace(/[^A-Za-z\s]/g," ").trim().split(/\s+/)[0]||"").toUpperCase();}
+      r.state="done";
+    }catch(e){r.state="fail";}
+    delete r.file;render();
+  }
+  busy=false;render();
+}
+$("dl").onclick=async()=>{
+  const dn=recs.filter(r=>r.state==="done");
+  const ws=XLSX.utils.aoa_to_sheet([COLS,...dn.map(r=>r.row)]);
+  dn.forEach((r,i)=>{if(!r.off)return;for(let c=0;c<COLS.length;c++){const a=XLSX.utils.encode_cell({r:i+1,c});if(!ws[a])ws[a]={t:"s",v:""};ws[a].s={fill:{patternType:"solid",fgColor:{rgb:"FFFF00"}}};}});
+  ws["!cols"]=[14,10,14,18,30,24,24,24,18,34].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Deposit Slips");
+  const buf=XLSX.write(wb,{type:"array",bookType:"xlsx"});
+  try{
+    if(!dlcap)throw new Error("Downloads are not available in this view.");
+    await dlcap.save({filename:`deposit-slips-${new Date().toISOString().slice(0,10)}.xlsx`,data:new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})});
+  }catch(e){if(!e||e.code!=="declined")$("sum").textContent="Download failed: "+(e&&e.message||"unavailable");}
+};
+const JKEY="dep_cfg";let JC={doc:"Payment",br:"430",dv:"4900",bal:"MCB010"};
+try{const t=localStorage.getItem(JKEY);if(t)JC=Object.assign(JC,JSON.parse(t));}catch(e){}
+[["doc","dj_doc"],["br","dj_br"],["dv","dj_dv"],["bal","dj_bal"]].forEach(([k,id])=>{const el=$(id);el.value=JC[k];el.oninput=()=>{JC[k]=el.value.trim();try{localStorage.setItem(JKEY,JSON.stringify(JC));}catch(e){}renderJ();};});
+const short=b=>/nmb/i.test(b)?"NMB":/nbc/i.test(b)?"NBC":"";
+function narr(r){
+  if(r.nar!=null)return r.nar;
+  const d=String(r.row[2]||"").replace(/-/g,".");
+  return `${r.br||JC.br} ${r.first||"DEPOSITOR"} CASH DEPOSITED IN ${short(r.row[0])||"BANK"} BANK ON DATE ${d}`.replace(/\s+/g," ").trim();
+}
+function renderJ(){
+  const dn=recs.filter(r=>r.state==="done"),el=$("jp");
+  if(!dn.length){el.innerHTML="";return;}
+  el.innerHTML=`<p class="sub" style="margin:14px 0 6px"><b>Journal lines preview</b> — check the narration and reference, you can correct them here before downloading.</p>`+
+  dn.map((r,i)=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:4px"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(r.row[2])} · ${esc(r.row[0]||"Bank not read")} · ${esc(String(r.row[3]).replace(/\B(?=(\d{3})+(?!\d))/g,","))}</span>${r.off?'<span class="st bad">Account is not the company account</span>':""}</div>
+  <input data-i="${i}" data-f="nar" value="${esc(narr(r))}" style="width:100%"><input data-i="${i}" data-f="ext" value="${esc(r.ext||"")}" placeholder="External Document No." style="width:100%"></div>`).join("");
+  el.querySelectorAll("input[data-f]").forEach(inp=>inp.onchange=()=>{const r=dn[+inp.dataset.i];if(inp.dataset.f==="nar")r.nar=inp.value;else r.ext=inp.value.trim();});
+}
+$("dj").onclick=async()=>{
+  const dn=recs.filter(r=>r.state==="done");
+  const H=["Document Type","Document No.","Posting Date","Account Type","Account No.","Bal. Account Type","Bal. Account No.","Currency Code","Amount","Branch Code","Division Code","Narration","Tin No.","VAT No.","Movement No.","VAT Bus. Posting Group","VAT Prod. Posting Group","External Document No.","Vendor Name","Invoice No.","Gen. Posting Type","Gen. Bus. Posting Group","Gen. Prod. Posting Group","Applies-to Doc. Type","Applies-to Doc. No.","Vehicle Code","Cost Center","QR Code No."];
+  const rows=dn.map(r=>{const x=H.map(()=>"");x[0]=JC.doc;x[2]=r.row[2];x[3]="Bank Account";x[4]=r.row[1];x[5]="Bank Account";x[6]=JC.bal;x[8]=r.row[3];x[9]=/^\d+$/.test(r.br||JC.br)?Number(r.br||JC.br):(r.br||JC.br);x[10]=/^\d+$/.test(JC.dv)?Number(JC.dv):JC.dv;x[11]=narr(r);x[17]=r.ext||"";return x;});
+  const ws=XLSX.utils.aoa_to_sheet([H,...rows]);
+  const Y=new Set([0,2,3,4,5,6,8,9,10,11]),yel={fill:{patternType:"solid",fgColor:{rgb:"FFFF00"}}};
+  H.forEach((h,c)=>{const a=XLSX.utils.encode_cell({r:0,c});ws[a].s=Object.assign({font:{bold:true}},Y.has(c)?yel:{});});
+  rows.forEach((x,i)=>{[0,2,3,4,5,6,8,9,10,11,17].forEach(c=>{const a=XLSX.utils.encode_cell({r:i+1,c});if(!ws[a])ws[a]={t:"s",v:""};ws[a].s=yel;});});
+  ws["!cols"]=H.map((h,c)=>({wch:c===11?62:c===17?24:c===8?12:15}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Journal Lines Import");
+  const buf=XLSX.write(wb,{type:"array",bookType:"xlsx"});
+  try{
+    if(!dlcap)throw new Error("Downloads are not available in this view.");
+    await dlcap.save({filename:`journal-lines-${new Date().toISOString().slice(0,10)}.xlsx`,data:new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})});
+  }catch(e){if(!e||e.code!=="declined")$("sum").textContent="Download failed: "+(e&&e.message||"unavailable");}
+};
+(async()=>{
+  render();
+  try{sample=await claude.use("sample");}catch(e){}
+  try{dlcap=await __dlUse();}catch(e){}
+  try{if(sample){const l=await sample.limits();imgOK=!!(l&&l.images);}}catch(e){}
+  if(!sample)$("sum").textContent="Reading needs claude.ai — open this page there.";
+})();
+
+})();</script>
+<section id="scheme" class="hide">
+<main>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><h2 style="flex:1">Scheme Calculator <small style="font-weight:400;color:var(--mu)">salesperson sales against the promotional scheme</small></h2><button id="s_x">Download scheme report (Excel)</button></div>
+<div id="s_msg" style="display:none;padding:8px 12px;border-radius:6px;background:var(--hd);margin-bottom:12px"></div>
+<div class="card"><div class="ups">
+<div class="up"><b>1. Scheme Excel</b><input type="file" id="s_f1" accept=".xlsx,.xls"><small id="s_s1"></small></div>
+<div class="up"><b>2. Daily sales Excel (loading sheet) — one or more files</b><input type="file" id="s_f2" accept=".xlsx,.xls" multiple><small id="s_s2"></small></div></div>
+<div class="fl" style="margin-top:12px"><label>Sales date for the files you upload <input type="date" id="s_dt"></label>
+<label>Scheme for new files <select id="s_def"></select></label>
+<label>Vinegar scheme <select id="s_reg"><option value="rest">Rest of Tanzania branches (Dodoma)</option><option value="dsm">Dar es Salaam &amp; Morogoro</option></select></label></div></div>
+<div class="card"><b>Uploaded sales files</b> <span style="color:var(--mu);font-size:12px">(type the salesperson name; files with the same name are added together)</span>
+<div class="wrap" style="max-height:30vh;margin-top:8px"><table style="min-width:0"><thead><tr><th style="position:static">Date</th><th style="position:static">Vehicle</th><th style="position:static">Salesperson</th><th style="position:static">Scheme</th><th class="n" style="position:static">Lines</th><th class="n" style="position:static">Sales value</th><th style="position:static"></th></tr></thead><tbody id="s_eb"></tbody></table></div></div>
+<div class="card"><div class="fl"><label>From <input type="date" id="s_from"></label><label>To <input type="date" id="s_to"></label><select id="s_sp"></select><span id="s_info" style="color:var(--mu);font-size:12px"></span></div></div>
+<div class="kpis" id="s_kp"></div>
+<div style="display:flex;align-items:center;gap:12px;margin:16px 0 6px"><h3 style="margin:0;flex:1">Salesperson summary</h3><button id="s_x1">Export this table to Excel</button></div><div class="wrap" style="max-height:none"><table style="min-width:0"><thead id="s_sh"></thead><tbody id="s_sb"></tbody></table></div>
+<div style="display:flex;align-items:center;gap:12px;margin:16px 0 6px"><h3 style="margin:0;flex:1">Scheme detail</h3><button id="s_x2">Export this table to Excel</button></div><div class="wrap"><table style="min-width:1000px"><thead id="s_dh"></thead><tbody id="s_db"></tbody></table></div>
+</main></section>
+<section id="fuel" class="hide"><div class="back"><a href="#home">← Home</a></div>
+<main>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><h2 style="flex:1">Fuel Reconciliation <small style="font-weight:400;color:var(--mu)">GP Nane Nane vendor statement vs branch fuel statement</small></h2><button id="f_x">Download Excel</button></div>
+<div id="f_msg" style="display:none;padding:8px 12px;border-radius:6px;background:var(--hd);margin-bottom:12px"></div>
+<div class="card"><div class="ups">
+<div class="up"><b>1. GP Nane Nane month-end fuel statement (vendor)</b><input type="file" id="f_fv" accept=".xlsx,.xls,.csv"><small id="f_sv"></small></div>
+<div class="up"><b>2. Our branch fuel statement</b><input type="file" id="f_fb" accept=".xlsx,.xls,.csv"><small id="f_sb"></small></div></div>
+<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--mu)">Check which columns are used (change if wrong)</summary><div id="f_map" style="margin-top:8px"></div></details>
+<div class="fl" style="margin-top:10px"><label>Litres tolerance <input id="f_tl" type="number" value="0.5" step="any" style="width:70px"></label><label>Amount tolerance <input id="f_ta" type="number" value="1" step="any" style="width:70px"></label></div></div>
+<div class="card"><b>ERP booking check</b>
+<div class="fl" style="margin-top:8px"><label>Amount booked in ERP against this vendor <input id="f_erp" type="number" step="any" style="width:170px" placeholder="enter manually"></label><label>Litres booked in ERP (optional) <input id="f_erl" type="number" step="any" style="width:130px"></label></div>
+<div id="f_bal" style="margin-top:10px"></div></div>
+<div class="kpis" id="f_kp"></div>
+<div class="fl" id="f_chips" style="margin:14px 0 8px"></div>
+<div class="wrap"><table style="min-width:1100px"><thead id="f_th"></thead><tbody id="f_tb"></tbody></table></div>
+<h3 style="margin:16px 0 6px">Fuel type summary</h3><div class="wrap" style="max-height:none"><table style="min-width:0"><thead id="f_fh"></thead><tbody id="f_fb2"></tbody></table></div>
+</main></section>
+<section id="proforma" class="hide"><div class="back"><a href="#home">← Home</a></div>
+<main>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><h2 style="flex:1">Proforma Invoice <small style="font-weight:400;color:var(--mu)">from ERP sales order lines</small></h2><button id="p_x">Download Proforma Invoice (Excel)</button></div>
+<div id="p_msg" style="display:none;padding:8px 12px;border-radius:6px;background:var(--hd);margin-bottom:12px"></div>
+<div class="card"><div class="fl"><b>Upload sales order lines Excel</b><input type="file" id="p_f" accept=".xlsx,.xls"><span id="p_info" style="color:var(--mu);font-size:12px"></span></div>
+<div class="ups" style="margin-top:10px">
+<label>Company <input id="p_co" style="width:100%" value="CHEMI &amp; COTEX INDUSTRIES LTD"></label>
+<label>Branch / address <input id="p_ad" style="width:100%" value="Dodoma Branch"></label>
+<label>Customer name <input id="p_cu" style="width:100%"></label>
+<label>Customer address / TIN <input id="p_addr" style="width:100%"></label>
+<label>Proforma no. <input id="p_no" style="width:100%"></label>
+<label>Date <input type="date" id="p_dt" style="width:100%"></label>
+<label>Valid until <input type="date" id="p_vd" style="width:100%"></label>
+<label>Payment terms <input id="p_pt" style="width:100%" value="Payment before delivery"></label>
+<label>Invoice discount % <input type="number" step="any" id="p_ip" style="width:100%"></label>
+<label>Prepared by <input id="p_by" style="width:100%"></label></div>
+<label style="display:block;margin-top:8px">Notes / bank details <textarea id="p_note" rows="3" style="width:100%;font:inherit;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:6px"></textarea></label></div>
+<div id="p_out"></div>
+</main></section>
+<section id="requisition" class="hide"><div class="back"><a href="#home">← Home</a></div>
+<main>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><h2 style="flex:1">Stock Requisition <small style="font-weight:400;color:var(--mu)">what to request from HQ</small></h2><button id="r_x">Download management report (Excel)</button></div>
+<div id="r_msg" style="display:none;padding:8px 12px;border-radius:6px;background:var(--hd);margin-bottom:12px"></div>
+<div class="card"><div class="ups">
+<div class="up"><b>1. Budget file</b><input type="file" id="r_f1" accept=".xlsx,.xls"><small id="r_s1"></small></div>
+<div class="up"><b>2. Current sales MTD</b><input type="file" id="r_f2" accept=".xlsx,.xls"><small id="r_s2"></small></div>
+<div class="up"><b>3. Stock at warehouse and vehicle</b><input type="file" id="r_f3" accept=".xlsx,.xls"><small id="r_s3"></small></div>
+<div class="up"><b>4. STN received from HQ</b><input type="file" id="r_f4" accept=".xlsx,.xls"><small id="r_s4"></small></div></div>
+<div class="fl" style="margin-top:12px"><label>Month <input type="month" id="r_mon"></label>
+<label>Demand basis <select id="r_basis"><option value="bud">Balance budget</option><option value="run">Sales pace (MTD run-rate)</option><option value="max">Higher of both</option></select></label>
+<label>Safety buffer % <input type="number" id="r_buf" value="0" style="width:60px"></label>
+<label><input type="checkbox" id="r_up" checked> Round up to whole cartons</label>
+<label><input type="checkbox" id="r_tr"> STN not yet in stock (add to available)</label></div>
+<div id="r_info" style="color:var(--mu);font-size:12px;margin-top:8px"></div></div>
+<div class="kpis" id="r_kp"></div>
+<h3 style="margin:16px 0 6px">Product group summary</h3><div class="wrap" style="max-height:none"><table style="min-width:0"><thead id="r_gh"></thead><tbody id="r_gb"></tbody></table></div>
+<h3 style="margin:16px 0 6px">Item-wise requisition</h3>
+<div class="fl" style="margin-bottom:8px"><select id="r_fg"></select><select id="r_fc"></select><select id="r_fs"><option value="">All items</option><option>Request from HQ</option><option>Sufficient</option><option>Excess stock</option><option>No activity</option></select><input id="r_q" placeholder="Search item" size="22"><span id="r_cnt" style="color:var(--mu)"></span></div>
+<div class="wrap"><table style="min-width:1200px"><thead id="r_th"></thead><tbody id="r_tb"></tbody></table></div>
+</main></section>
+<section id="achieve" class="hide"><div class="back"><a href="#home">← Home</a></div>
+<main>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><h2 style="flex:1">Sales Target Achievement <small style="font-weight:400;color:var(--mu)">salesperson and category wise</small></h2><button id="w_xf" title="Excel – only the filtered data shown on screen" style="background:#1d6f42;border-color:#1d6f42;padding:4px 10px;font-weight:700;letter-spacing:.5px">X⬇</button><button id="w_x">Download Excel report</button></div>
+<div id="w_msg" style="display:none;padding:8px 12px;border-radius:6px;background:var(--hd);margin-bottom:12px"></div>
+<div class="card"><div class="ups">
+<div class="up"><b>1. Target Excel</b><input type="file" id="w_f1" accept=".xlsx,.xls"><small id="w_s1"></small></div>
+<div class="up"><b>2. Sales data Excel</b><input type="file" id="w_f2" accept=".xlsx,.xls"><small id="w_s2"></small></div>
+<div class="up"><b>3. Last year sales Excel (optional, for growth / degrowth)</b><input type="file" id="w_f3" accept=".xlsx,.xls"><small id="w_s3"></small></div></div>
+<div id="w_info" style="color:var(--mu);font-size:12px;margin-top:10px"></div></div>
+<div class="card"><div class="fl">
+<label>Sales period <select id="w_per"></select></label>
+<label>Report <select id="w_view"><option value="person">Salesperson-wise</option><option value="cat">Category-wise</option><option value="mat">Salesperson × category</option></select></label>
+<label>Show <select id="w_met"><option value="all">Target + Sales + Achievement %</option><option value="ach">Achievement %</option><option value="s">Sales</option><option value="t">Target</option><option value="g">Growth / degrowth %</option><option value="pend">Pending target</option><option value="pd">Required per day</option></select></label>
+<select id="w_sec"></select><select id="w_sp"></select>
+<label>Achieved ≥ <input id="w_t1" type="number" value="100" style="width:60px">%</label><label>On track ≥ <input id="w_t2" type="number" value="80" style="width:60px">%</label></div>
+<div class="fl" style="margin-top:8px"><label>Count balance days from <input type="date" id="w_from"></label><input id="w_hol" placeholder="Holidays to skip (optional): 2026-12-25,2026-12-26" size="46"><span style="color:var(--mu);font-size:12px">Sundays are never counted. Blank date = day after the sales data ends.</span></div></div>
+<div class="card" id="w_lt"><b>Letters to salespeople (Swahili + English)</b>
+<div class="fl" style="margin-top:8px"><label>Letter date <input type="date" id="w_ld"></label><label>Signed by <input id="w_sg" value="Branch Manager" style="width:180px"></label><label>Company <input id="w_cp" value="Chemi &amp; Cotex Industries Ltd - Dodoma Branch" style="width:320px"></label></div>
+<div class="fl" style="margin-top:8px"><button id="w_l1">Download all letters (one PDF)</button><button id="w_l2">Download each letter separately (ZIP)</button><span id="w_ln" style="color:var(--mu);font-size:12px"></span></div>
+<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mu)">Preview the first letter</summary><pre id="w_pv" style="white-space:pre-wrap;font-size:13px;margin:8px 0 0"></pre></details></div>
+<div class="kpis" id="w_kp"></div>
+<div class="wrap" style="margin-top:14px"><table id="w_tab" style="min-width:900px"><thead id="w_th"></thead><tbody id="w_tb"></tbody></table></div>
+<h3 style="margin:18px 0 6px">Charts <small style="font-weight:400;color:var(--mu)">follow the filters above (period, report section, salesperson)</small></h3>
+<div id="w_chmsg" style="color:var(--mu)"></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:14px">
+<div class="card" style="margin:0"><b id="w_t1c"></b><div style="height:340px;margin-top:6px"><canvas id="c_a"></canvas></div></div>
+<div class="card" style="margin:0"><b>Achievement % by category</b><div id="c_bh" style="height:340px;margin-top:6px;overflow-y:auto"><div id="c_bw" style="height:340px"><canvas id="c_b"></canvas></div></div></div>
+<div class="card" style="margin:0"><b id="w_t3c"></b><div style="height:340px;margin-top:6px"><canvas id="c_c"></canvas></div></div>
+<div class="card" style="margin:0"><b id="w_t4c"></b><div style="height:340px;margin-top:6px"><canvas id="c_d"></canvas></div></div></div>
+</main></section>
+</div></div>
+
+
+<script>(function(){
+const $=id=>document.getElementById(id);let ok=false;
+try{ok=sessionStorage.getItem('cc_auth')==='1'}catch(e){}
+window.__auth=()=>ok;
+function go(){if($('lg_u').value.trim().toLowerCase()==='ccil'&&$('lg_p').value==='2027'){ok=true;try{sessionStorage.setItem('cc_auth','1')}catch(e){}$('lg_e').textContent='';$('lg_p').value='';route()}else $('lg_e').textContent='Wrong user name or password'}
+$('lg_b').onclick=go;$('lg_p').addEventListener('keydown',e=>{if(e.key==='Enter')go()});$('lg_u').addEventListener('keydown',e=>{if(e.key==='Enter')$('lg_p').focus()});
+$('lo').onclick=()=>{ok=false;try{sessionStorage.removeItem('cc_auth')}catch(e){}location.hash='#home';route()};
+function tick(){const d=new Date();$('clk').innerHTML='<b>'+d.toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'long',year:'numeric'})+'</b> · '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+tick();setInterval(tick,1000);
+})();
+</script>
+<script>(function(){
+const $=id=>document.getElementById(id);
+const clean=v=>String(v==null?'':v).replace(/\s+/g,' ').trim(),num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?0:n};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=v=>(Math.round(v*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
+const G={po:[/order/],date:[/^date$/,/date/],veh:[/plate|vehicle|reg/],fuel:[/iterm|^item|fuel|diesel|petrol|product/],lit:[/ltr|litre|liter|qty|quantity/],rate:[/^@$/,/price|rate/],amt:[/^amt$|amount/,/^total$/]};
+const LAB={po:'Order no.',date:'Date',veh:'Vehicle no.',fuel:'Fuel type',lit:'Litres',rate:'Rate / litre',amt:'Amount'};
+const S={v:null,b:null};let F='all',ROWS=[],SUMM=null,FUEL=[];
+const msg=t=>{const m=$('f_msg');m.textContent=t;m.style.display=t?'block':'none'};
+function table(a){let best=-1,bh=0;a.slice(0,25).forEach((r,i)=>{const H=r.map(c=>clean(c).toLowerCase());const hits=['po','veh','lit','amt'].filter(k=>H.some(h=>h&&G[k].some(re=>re.test(h)&&!(k==='lit'&&/price|rate/.test(h))))).length;if(hits>bh){bh=hits;best=i}});
+if(best<0||bh<3)return null;const raw=a[best].map(clean);return{raw,rows:a.slice(best+1).filter(r=>r.some(c=>clean(c)!=='')),map:null}}
+function guess(t){const m={};Object.keys(G).forEach(k=>{let f='';for(const re of G[k]){const i=t.raw.findIndex(x=>x&&re.test(x.toLowerCase())&&!(k==='lit'&&/price|rate/.test(x.toLowerCase())));if(i>=0){f=String(i);break}}m[k]=f});return m}
+async function load(file){const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});for(const n of wb.SheetNames){const t=table(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''}));if(t){t.sheet=n;t.map=guess(t);return t}}throw 'No table with Order no., vehicle, litres and amount columns found'}
+const dt=v=>{if(v instanceof Date)return v.toISOString().slice(0,10);if(typeof v==='number'&&v>20000)return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);const s=clean(v);const m=s.match(/^(\d{4})-(\d\d)-(\d\d)/);if(m)return m[0];const d=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);return d?(d[3].length===2?'20'+d[3]:d[3])+'-'+d[2].padStart(2,'0')+'-'+d[1].padStart(2,'0'):s};
+const kord=v=>{let s=clean(v).toUpperCase();if(/^\d+\.0+$/.test(s))s=s.replace(/\.0+$/,'');return s.replace(/\s+/g,'')};
+const nveh=s=>clean(s).toUpperCase().replace(/[^A-Z0-9]/g,''),nfuel=s=>clean(s).toUpperCase();
+function agg(t,branch){const M=new Map();if(!t)return M;const m=t.map,g=k=>m[k]===''?-1:+m[k];
+t.rows.forEach(r=>{const po=kord(r[g('po')]);if(!po||/TOTAL|BALANCE|OPENING|CLOSING/.test(po))return;
+const lit=g('lit')>=0?num(r[g('lit')]):0,amt=g('amt')>=0?num(r[g('amt')]):0,veh=g('veh')>=0?clean(r[g('veh')]):'';
+if(branch&&!lit&&!amt&&!veh)return;
+const x=M.get(po)||{po:clean(r[g('po')]).replace(/\.0+$/,''),d:[],v:[],f:[],l:0,a:0,rt:null,n:0};
+if(g('date')>=0){const d=dt(r[g('date')]);if(d&&!x.d.includes(d))x.d.push(d)}if(veh&&!x.v.includes(veh))x.v.push(veh);if(g('fuel')>=0){const f=clean(r[g('fuel')]);if(f&&!x.f.some(y=>nfuel(y)===nfuel(f)))x.f.push(f)}
+x.l+=lit;x.a+=amt;if(x.rt===null&&g('rate')>=0)x.rt=num(r[g('rate')]);x.n++;M.set(po,x)});return M}
+function compare(){const V=agg(S.v,false),B=agg(S.b,true),tl=+$('f_tl').value||0,ta=+$('f_ta').value||0,rows=[];
+const keys=[...V.keys(),...[...B.keys()].filter(k=>!V.has(k))];
+keys.forEach(k=>{const v=V.get(k),b=B.get(k),r={po:(v||b).po,v,b,flags:[],notes:[]};
+if(!v){r.st='Only in branch register';r.notes.push('Order not in vendor statement')}else if(!b){r.st='Only in vendor statement';r.notes.push('Order not in branch register')}
+else{const jv=x=>x.v.join(' / '),same=(x,y)=>x.length===y.length&&x.every(z=>y.some(w=>nveh(w)===nveh(z)));
+if(!same(v.v,b.v)){r.flags.push('veh');r.notes.push('Vehicle no.: vendor '+jv(v)+' vs branch '+jv(b))}
+if(v.f.length&&b.f.length&&v.f.map(nfuel).sort().join()!==b.f.map(nfuel).sort().join()){r.flags.push('fuel');r.notes.push('Fuel type: '+v.f.join('/')+' vs '+b.f.join('/'))}
+r.dl=v.l-b.l;r.da=v.a-b.a;if(Math.abs(r.dl)>tl){r.flags.push('lit');r.notes.push('Litres: vendor '+fmt(v.l)+' vs branch '+fmt(b.l)+' (diff '+fmt(r.dl)+')')}
+if(Math.abs(r.da)>ta){r.flags.push('amt');r.notes.push('Amount: vendor '+fmt(v.a)+' vs branch '+fmt(b.a)+' (diff '+fmt(r.da)+')')}
+if(v.d.length&&b.d.length&&v.d.join()!==b.d.join()){r.flags.push('date');r.notes.push('Date: vendor '+v.d.join('/')+' vs branch '+b.d.join('/'))}
+if(v.n>1||b.n>1)r.notes.push('Order appears on more than one line (added together)');
+r.st=r.flags.length?'Difference':'Matched'}rows.push(r)});return rows}
+const hs='style="position:static;background:#1f4e78;color:#fff;white-space:normal;text-align:center"';
+function run(){if(!S.v||!S.b){['f_kp','f_tb','f_th','f_chips','f_fb2','f_fh'].forEach(i=>$(i).innerHTML='');bal();return}
+ROWS=compare();const c=s=>ROWS.filter(r=>r.st===s).length,fl=k=>ROWS.filter(r=>r.flags.includes(k)).length,V=ROWS.filter(r=>r.v),B=ROWS.filter(r=>r.b);
+const sv=V.reduce((s,r)=>s+r.v.l,0),sb=B.reduce((s,r)=>s+r.b.l,0),av=V.reduce((s,r)=>s+r.v.a,0),ab=B.reduce((s,r)=>s+r.b.a,0);
+$('f_kp').innerHTML=[['Vendor orders',V.length],['Branch orders',B.length],['Matched',c('Matched')],['With differences',c('Difference')],['Vehicle no. differs',fl('veh')],['Litres differ',fl('lit')],['Amount differs',fl('amt')],['Fuel type differs',fl('fuel')],['Date differs',fl('date')],['Only in vendor',c('Only in vendor statement')],['Only in branch',c('Only in branch register')]].map(([l,v])=>`<div class="k"><span>${l}</span><div class="${l!=='Vendor orders'&&l!=='Branch orders'&&l!=='Matched'&&v?'bad':''}">${v}</div></div>`).join('')+
+`<div class="k"><span>Litres vendor / branch</span><div style="font-size:15px">${fmt(sv)} / ${fmt(sb)}</div></div><div class="k"><span>Amount vendor / branch</span><div style="font-size:15px">${fmt(av)} / ${fmt(ab)}</div></div>`;
+const CH=[['all','All'],['any','Any difference'],['veh','Vehicle no.'],['lit','Litres'],['amt','Amount'],['fuel','Fuel type'],['date','Date'],['ov','Only in vendor'],['ob','Only in branch'],['ok','Matched']];
+$('f_chips').innerHTML='<b style="margin-right:4px">Show:</b>'+CH.map(([k,l])=>`<button class="chip${F===k?' on':''}" data-k="${k}">${l}</button>`).join('');$('f_chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{F=b.dataset.k;run()});
+const pass=r=>F==='all'||(F==='any'&&r.st!=='Matched')||(['veh','lit','amt','fuel','date'].includes(F)&&r.flags.includes(F))||(F==='ov'&&r.st==='Only in vendor statement')||(F==='ob'&&r.st==='Only in branch register')||(F==='ok'&&r.st==='Matched');
+$('f_th').innerHTML=`<tr><th ${hs} rowspan="2">Order no.</th>`+[['Date',2],['Vehicle no.',2],['Fuel',2],['Litres',3],['Rate / litre',2],['Amount',3]].map(([n,s])=>`<th ${hs} colspan="${s}">${n}</th>`).join('')+`<th ${hs} rowspan="2">Status</th><th ${hs} rowspan="2">What is different</th></tr><tr>`+['Vendor','Branch','Vendor','Branch','Vendor','Branch','Vendor','Branch','Diff','Vendor','Branch','Vendor','Branch','Diff'].map(x=>`<th ${hs}>${x}</th>`).join('')+'</tr>';
+const bad='background:rgba(220,38,38,.22);font-weight:700',cl=(r,k,v,cls)=>`<td${r.flags.includes(k)?` style="${bad}"`:''} class="${cls||''}">${v}</td>`;
+const n=v=>v==null?'-':fmt(v),J=x=>x?esc(x.d.join('/')):'-';
+$('f_tb').innerHTML=ROWS.filter(pass).map(r=>{const v=r.v,b=r.b,rowbg=r.st==='Matched'?'':r.st==='Difference'?'':'background:rgba(220,38,38,.12)';
+return`<tr style="${rowbg}"><td><b>${esc(r.po)}</b></td>${cl(r,'date',J(v))}${cl(r,'date',J(b))}${cl(r,'veh',v?esc(v.v.join(' / ')):'-')}${cl(r,'veh',b?esc(b.v.join(' / ')):'-')}${cl(r,'fuel',v?esc(v.f.join('/')):'-')}${cl(r,'fuel',b?esc(b.f.join('/')):'-')}${cl(r,'lit',n(v&&v.l),'n')}${cl(r,'lit',n(b&&b.l),'n')}${cl(r,'lit',r.dl==null?'-':fmt(r.dl),'n')}<td class="n">${v&&v.rt!=null?fmt(v.rt):'-'}</td><td class="n">${b&&b.rt!=null?fmt(b.rt):'-'}</td>${cl(r,'amt',n(v&&v.a),'n')}${cl(r,'amt',n(b&&b.a),'n')}${cl(r,'amt',r.da==null?'-':fmt(r.da),'n')}<td${r.st==='Matched'?'':' class="bad"'}>${r.st}</td><td>${esc(r.notes.join('; '))}</td></tr>`}).join('');
+const ft={};ROWS.forEach(r=>{[[r.v,'v'],[r.b,'b']].forEach(([x,s])=>{if(!x)return;const k=(x.f[0]||'Unknown').toUpperCase();(ft[k]=ft[k]||{vl:0,va:0,bl:0,ba:0})[s+'l']+=x.l;ft[k][s+'a']+=x.a})});
+FUEL=Object.keys(ft).sort().map(k=>[k,ft[k].vl,ft[k].bl,ft[k].vl-ft[k].bl,ft[k].va,ft[k].ba,ft[k].va-ft[k].ba]);
+$('f_fh').innerHTML='<tr>'+['Fuel','Litres (vendor)','Litres (branch)','Litres diff','Amount (vendor)','Amount (branch)','Amount diff'].map(h=>`<th ${hs}>${h}</th>`).join('')+'</tr>';
+$('f_fb2').innerHTML=FUEL.map(r=>`<tr><td>${esc(r[0])}</td>${r.slice(1).map(v=>`<td class="n">${fmt(v)}</td>`).join('')}</tr>`).join('');bal()}
+function bal(){const el=$('f_bal');if(!S.v){el.innerHTML='<span style="color:var(--mu)">Upload the vendor statement to see the balance.</span>';SUMM=null;return}
+const V=agg(S.v,false),B=agg(S.b,true),sm=(M,f)=>[...M.values()].reduce((s,x)=>s+x[f],0),vl=sm(V,'l'),va=sm(V,'a'),bl=sm(B,'l'),ba=sm(B,'a');
+const e=$('f_erp').value===''?null:+$('f_erp').value,el2=$('f_erl').value===''?null:+$('f_erl').value;
+SUMM={vl,va,bl,ba,e,el:el2,bv:e==null?null:va-e,blv:el2==null?null:vl-el2};
+const row=(l,lit,am,x)=>`<tr${x?' style="font-weight:700;background:var(--hd)"':''}><td>${l}</td><td class="n">${lit==null?'-':fmt(lit)}</td><td class="n">${am==null?'-':fmt(am)}</td></tr>`;
+el.innerHTML=`<table style="min-width:0;width:auto"><thead><tr><th style="position:static">Item</th><th class="n" style="position:static">Litres</th><th class="n" style="position:static">Amount</th></tr></thead><tbody>`+row('Vendor statement',vl,va)+row('Our branch register',S.b?bl:null,S.b?ba:null)+row('Difference (vendor − branch)',S.b?vl-bl:null,S.b?va-ba:null)+row('Booked in ERP (entered)',el2,e)+row('<b>Balance to book in ERP (vendor − ERP)</b>',SUMM.blv,SUMM.bv,1)+'</tbody></table>'+
+(e==null?'<div style="color:var(--mu);margin-top:6px">Enter the amount booked in ERP to see the balance to book.</div>':SUMM.bv>0.5?`<div class="bad" style="margin-top:6px">Book ${fmt(SUMM.bv)} more in ERP to match the vendor statement.</div>`:SUMM.bv<-0.5?`<div class="bad" style="margin-top:6px">ERP is ${fmt(-SUMM.bv)} higher than the vendor statement. Check for over-booking.</div>`:'<div style="margin-top:6px;color:var(--ok)">ERP matches the vendor statement.</div>')}
+function mapUI(){const side=(k,t,l)=>t?`<div style="margin-bottom:8px"><b>${l}</b> <small style="color:var(--mu)">(sheet "${esc(t.sheet)}")</small><div class="fl" style="margin-top:4px">`+Object.keys(G).map(f=>`<label style="font-size:12px">${LAB[f]} <select data-s="${k}" data-f="${f}"><option value="">—</option>${t.raw.map((h,i)=>h?`<option value="${i}"${t.map[f]===String(i)?' selected':''}>${esc(h)}</option>`:'').join('')}</select></label>`).join('')+'</div></div>':'';
+$('f_map').innerHTML=side('v',S.v,'Vendor statement')+side('b',S.b,'Branch register');$('f_map').querySelectorAll('select').forEach(s=>s.onchange=()=>{S[s.dataset.s].map[s.dataset.f]=s.value;run()})}
+async function up(k,inp){const f=inp.files[0];if(!f)return;const st=$('f_s'+k);st.textContent='Reading…';try{S[k]=await load(f);const t=S[k],m=t.map,nm=x=>m[x]===''?'?':t.raw[m[x]];
+st.textContent=agg(t,k==='b').size+' orders. Columns: order = '+nm('po')+' | vehicle = '+nm('veh')+' | litres = '+nm('lit')+' | amount = '+nm('amt');mapUI();run()}catch(x){st.textContent='Error: '+x}inp.value=''}
+$('f_fv').onchange=e=>up('v',e.target);$('f_fb').onchange=e=>up('b',e.target);
+['f_tl','f_ta'].forEach(i=>$(i).addEventListener('change',run));['f_erp','f_erl'].forEach(i=>$(i).addEventListener('input',bal));
+$('f_x').onclick=()=>{if(!ROWS.length)return;const wb=XLSX.utils.book_new(),HD={fill:{fgColor:{rgb:'1F4E78'}},font:{bold:true,color:{rgb:'FFFFFF'}},alignment:{horizontal:'center',vertical:'center',wrapText:true}},x=v=>v==null?'':Math.round(v*100)/100;
+const H=['Order no.','Date (vendor)','Date (branch)','Vehicle (vendor)','Vehicle (branch)','Fuel (vendor)','Fuel (branch)','Litres (vendor)','Litres (branch)','Litres diff','Rate (vendor)','Rate (branch)','Amount (vendor)','Amount (branch)','Amount diff','Status','What is different'],FL=[null,'date','date','veh','veh','fuel','fuel','lit','lit','lit',null,null,'amt','amt','amt'];
+const rowOf=r=>[r.po,r.v?r.v.d.join('/'):'',r.b?r.b.d.join('/'):'',r.v?r.v.v.join(' / '):'',r.b?r.b.v.join(' / '):'',r.v?r.v.f.join('/'):'',r.b?r.b.f.join('/'):'',x(r.v&&r.v.l),x(r.b&&r.b.l),x(r.dl),r.v&&r.v.rt!=null?r.v.rt:'',r.b&&r.b.rt!=null?r.b.rt:'',x(r.v&&r.v.a),x(r.b&&r.b.a),x(r.da),r.st,r.notes.join('; ')];
+const sheet=(name,list)=>{const ws=XLSX.utils.aoa_to_sheet([H,...list.map(rowOf)]);ws['!cols']=H.map((h,i)=>({wch:i===16?70:i===0?10:14}));H.forEach((h,j)=>{ws[XLSX.utils.encode_cell({r:0,c:j})].s=HD});
+list.forEach((r,i)=>{H.forEach((h,j)=>{const a=XLSX.utils.encode_cell({r:i+1,c:j});if(!ws[a])return;const bad=(FL[j]&&r.flags.includes(FL[j]))||(j>=15&&r.st!=='Matched');if(bad)ws[a].s={fill:{fgColor:{rgb:'FFC7CE'}},font:{bold:true,color:{rgb:'9C0006'}}};else if(r.st.startsWith('Only'))ws[a].s={fill:{fgColor:{rgb:'FFEB9C'}}}})});XLSX.utils.book_append_sheet(wb,ws,name)};
+sheet('Differences',ROWS.filter(r=>r.st!=='Matched'));sheet('All orders',ROWS);
+if(SUMM)XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Item','Litres','Amount'],['Vendor statement',x(SUMM.vl),x(SUMM.va)],['Our branch register',x(SUMM.bl),x(SUMM.ba)],['Difference (vendor - branch)',x(SUMM.vl-SUMM.bl),x(SUMM.va-SUMM.ba)],['Booked in ERP (entered)',x(SUMM.el),x(SUMM.e)],['Balance to book in ERP (vendor - ERP)',x(SUMM.blv),x(SUMM.bv)],[],['Fuel','Litres (vendor)','Litres (branch)','Litres diff','Amount (vendor)','Amount (branch)','Amount diff'],...FUEL.map(r=>r.map((v,i)=>i?x(v):v))]),'Summary and ERP');
+const data=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+__dlUse().then(dl=>{if(!dl)return;dl.save({filename:'Fuel_Reconciliation.xlsx',data:new Uint8Array(data)}).catch(()=>{})})};
+run();
+})();
+</script>
+<script>(function(){
+const $=id=>document.getElementById(id);
+const clean=v=>String(v==null?'':v).replace(/\s+/g,' ').trim(),num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?0:n};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const r2=v=>Math.round((v+Number.EPSILON)*100)/100,f2=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const KEY='pi_cfg',SAVE=['p_co','p_ad','p_pt','p_by','p_note'];let L=[],F={},T=null;
+const msg=t=>{const m=$('p_msg');m.textContent=t;m.style.display=t?'block':'none'};
+try{const c=JSON.parse(localStorage.getItem(KEY)||'{}');SAVE.forEach(i=>{if(c[i]!==undefined)$(i).value=c[i]})}catch(e){}
+SAVE.forEach(i=>$(i).addEventListener('input',()=>{try{const c={};SAVE.forEach(k=>c[k]=$(k).value);localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}}));
+const iso=d=>d.toISOString().slice(0,10),today=new Date();$('p_dt').value=iso(today);$('p_vd').value=iso(new Date(+today+7*864e5));$('p_no').value='PI-'+iso(today).replace(/-/g,'')+'-01';
+const dmy=s=>s?s.split('-').reverse().join('/'):'';
+const W1=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],W10=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'],GR=['','thousand','million','billion'];
+function words(n){n=Math.floor(n);if(!n)return'zero';const o=[];let i=0;while(n>0){const c=n%1000;if(c){const h=Math.floor(c/100),r=c%100;let s=h?W1[h]+' hundred'+(r?' and ':''):'';s+=r<20?W1[r]:W10[Math.floor(r/10)]+(r%10?'-'+W1[r%10]:'');o.unshift(s+(GR[i]?' '+GR[i]:''))}n=Math.floor(n/1000);i++}return o.join(', ')}
+const inWords=v=>{const t=Math.floor(v),c=Math.round((v-t)*100);const s=words(t)+' Tanzanian Shillings'+(c?' and '+words(c)+' cents':'')+' only';return s[0].toUpperCase()+s.slice(1)};
+function parse(wb){for(const n of [...wb.SheetNames.filter(x=>/lines/i.test(x)),...wb.SheetNames]){const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''});
+const h=a.findIndex((r,i)=>i<8&&r.some(c=>/^no\.?$/i.test(clean(c)))&&r.some(c=>/quantity/i.test(clean(c))));if(h<0)continue;
+const H=a[h].map(c=>clean(c).toLowerCase()),ix=(...k)=>{for(const x of k){const i=H.indexOf(x);if(i>=0)return i}return -1};
+const c={no:ix('no.'),d:ix('description'),q:ix('quantity'),u:ix('unit of measure code','uom'),p:ix('unit price excl. vat','unit price'),dc:ix('sku sch. disc %','line discount %','line disc. %'),vat:ix('vat %'),net:ix('line amount excl. vat','line amount'),cbm:ix('total cbm'),loc:ix('location code'),ip:ix('invoice discount %'),sub:ix('subtotal excl. vat (tsh)'),ia:ix('inv. discount amount excl. vat (tsh)'),te:ix('total excl. vat (tsh)'),tv:ix('total vat (tsh)'),ti:ix('total incl. vat (tsh)')};
+const g=(r,k)=>c[k]<0?'':r[c[k]],rows=a.slice(h+1).filter(r=>clean(g(r,'no'))&&num(g(r,'q'))>0);if(!rows.length)continue;
+const f=rows[0];return{sheet:n,lines:rows.map(r=>({no:clean(g(r,'no')),d:clean(g(r,'d')),q:num(g(r,'q')),u:clean(g(r,'u')),p:num(g(r,'p')),dc:num(g(r,'dc')),vat:c.vat<0?18:num(g(r,'vat')),net:c.net<0||g(r,'net')===''?null:num(g(r,'net')),cbm:num(g(r,'cbm')),loc:clean(g(r,'loc'))})),
+file:{ip:c.ip<0?null:num(g(f,'ip')),sub:c.sub<0?null:num(g(f,'sub')),ia:c.ia<0?null:num(g(f,'ia')),te:c.te<0?null:num(g(f,'te')),tv:c.tv<0?null:num(g(f,'tv')),ti:c.ti<0?null:num(g(f,'ti'))}}}
+throw 'No sales line table found (needs No. and Quantity columns)'}
+function calc(){const ip=$('p_ip').value===''?0:+$('p_ip').value;
+const ls=L.map(l=>{const gross=r2(l.q*l.p),calc=r2(l.q*l.p*(1-l.dc/100)),net=l.net!=null?l.net:calc;return Object.assign({},l,{gross,net,disc:r2(gross-net),calc,ok:Math.abs(net-calc)<=0.02})});
+const sub=r2(ls.reduce((s,l)=>s+l.net,0)),ia=r2(sub*ip/100),te=r2(sub-ia),vat=r2(ls.reduce((s,l)=>s+l.net*l.vat/100,0)*(1-ip/100)),ti=r2(te+vat);
+const vp=[...new Set(ls.map(l=>l.vat))];return{ls,ip,sub,ia,te,vat,ti,vp,qty:ls.reduce((s,l)=>s+l.q,0),cbm:ls.reduce((s,l)=>s+l.cbm,0),gross:r2(ls.reduce((s,l)=>s+l.gross,0)),disc:r2(ls.reduce((s,l)=>s+l.disc,0))}}
+function show(){const el=$('p_out');if(!L.length){el.innerHTML='';T=null;return}T=calc();const t=T,hs='style="position:static;background:#1f4e78;color:#fff;white-space:normal;text-align:center"';
+const chk=[['Subtotal',t.sub,F.sub],['Invoice discount',t.ia,F.ia],['Total excl. VAT',t.te,F.te],['VAT',t.vat,F.tv],['Total incl. VAT',t.ti,F.ti]].filter(x=>x[2]!=null);
+const bad=chk.filter(x=>Math.abs(x[1]-x[2])>0.05),lbad=t.ls.filter(l=>!l.ok);
+let h=`<div class="card"><b>Check against ERP</b><div style="margin-top:6px">${chk.length?(bad.length?`<span class="bad">Totals differ from the ERP file: ${bad.map(x=>x[0]+' ('+f2(x[1])+' vs '+f2(x[2])+')').join(', ')}</span>`:'<span style="color:var(--ok);font-weight:700">✓ All totals match the ERP file (subtotal, invoice discount, total excl. VAT, VAT, total incl. VAT)</span>'):'<span style="color:var(--mu)">The file has no ERP totals to compare with.</span>'}</div>${lbad.length?`<div class="bad" style="margin-top:4px">${lbad.length} line(s) where Qty × Price × (1 − Disc %) differs from the ERP line amount: ${lbad.map(l=>esc(l.no)).join(', ')}</div>`:''}</div>`;
+h+=`<div class="wrap"><table style="min-width:1000px"><thead><tr>${['#','Item no.','Description','Qty','UoM','Unit price (excl. VAT)','Gross = Qty × Price','Line disc %','Line discount','Line amount (excl. VAT)','VAT %'].map(x=>`<th ${hs}>${x}</th>`).join('')}</tr></thead><tbody>`+
+t.ls.map((l,i)=>`<tr><td>${i+1}</td><td>${esc(l.no)}</td><td>${esc(l.d)}</td><td class="n">${l.q}</td><td>${esc(l.u)}</td><td class="n">${f2(l.p)}</td><td class="n">${f2(l.gross)}</td><td class="n">${l.dc}%</td><td class="n">${f2(l.disc)}</td><td class="n">${f2(l.net)}</td><td class="n">${l.vat}%</td></tr>`).join('')+
+`<tr style="font-weight:700;background:var(--hd)"><td colspan="3">TOTAL</td><td class="n">${t.qty}</td><td></td><td></td><td class="n">${f2(t.gross)}</td><td></td><td class="n">${f2(t.disc)}</td><td class="n">${f2(t.sub)}</td><td></td></tr></tbody></table></div>`;
+const R=(a,b,x)=>`<tr${x?' style="font-weight:700;background:var(--hd)"':''}><td>${a}</td><td class="n">${f2(b)}</td></tr>`;
+h+=`<div class="card" style="margin-top:14px"><b>Calculation</b><table style="min-width:0;width:auto;margin-top:8px"><tbody>${R('Subtotal (sum of line amounts, excl. VAT)',t.sub)}${R('Less: invoice discount '+t.ip+'% of subtotal',-t.ia)}${R('Total excl. VAT',t.te,1)}${R('VAT '+t.vp.join('% / ')+'% on the discounted amount',t.vat)}${R('TOTAL INCL. VAT (TZS)',t.ti,1)}</tbody></table>
+<div style="color:var(--mu);font-size:12px;margin-top:10px;line-height:1.6">How it is calculated:<br>1. Line: Qty × Unit price (excl. VAT) = Gross amount<br>2. Line discount = Gross × SKU discount % → Line amount (excl. VAT) = Gross − Line discount<br>3. Subtotal = sum of all line amounts<br>4. Invoice discount = Subtotal × invoice discount %<br>5. Total excl. VAT = Subtotal − Invoice discount<br>6. VAT = Total excl. VAT × VAT %<br>7. Total incl. VAT = Total excl. VAT + VAT</div>
+<div style="margin-top:8px"><b>Amount in words:</b> ${esc(inWords(t.ti))}<br><b>Total cartons:</b> ${t.qty} &nbsp; <b>Total CBM:</b> ${t.cbm.toFixed(3)}</div></div>`;el.innerHTML=h}
+$('p_f').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=parse(XLSX.read(await f.arrayBuffer(),{type:'array'}));L=r.lines;F=r.file;$('p_ip').value=F.ip==null?0:F.ip;
+$('p_info').textContent=L.length+' lines from sheet "'+r.sheet+'"'+(L[0].loc?' · location '+L[0].loc:'');msg('');show()}catch(x){msg('Error: '+x)}e.target.value=''};
+$('p_ip').addEventListener('input',show);
+$('p_x').onclick=()=>{if(!T){msg('Upload the lines Excel first.');return}const t=T,n=t.ls.length,ws={},mg=[],BD={top:{style:'thin'},bottom:{style:'thin'},left:{style:'thin'},right:{style:'thin'}};
+const S=(r,c,v,o={})=>{const cell={v,t:typeof v==='number'?'n':'s'};if(o.f)cell.f=o.f;if(o.z)cell.z=o.z;cell.s=Object.assign({font:o.font,fill:o.fill,alignment:o.al,border:o.b?BD:undefined}),ws[XLSX.utils.encode_cell({r,c})]=cell};
+const M=(r1,c1,r2_,c2)=>mg.push({s:{r:r1,c:c1},e:{r:r2_,c:c2}});const NUM='#,##0.00',HD={fill:{fgColor:{rgb:'1F4E78'}},font:{bold:true,color:{rgb:'FFFFFF'}},al:{horizontal:'center',vertical:'center',wrapText:true},b:1};
+S(0,0,clean($('p_co').value),{font:{bold:true,sz:16},al:{horizontal:'center'}});M(0,0,0,10);S(1,0,clean($('p_ad').value),{al:{horizontal:'center'}});M(1,0,1,10);
+S(2,0,'PROFORMA INVOICE',{font:{bold:true,sz:14},al:{horizontal:'center'}});M(2,0,2,10);
+const meta=[['Proforma no.',$('p_no').value,'Date',dmy($('p_dt').value)],['Customer',$('p_cu').value,'Valid until',dmy($('p_vd').value)],['Address / TIN',$('p_addr').value,'Payment terms',$('p_pt').value],['Delivery location',t.ls[0].loc||'','Currency','TZS']];
+meta.forEach((m,i)=>{const r=4+i;S(r,0,m[0],{font:{bold:true}});M(r,0,r,1);S(r,2,m[1]);M(r,2,r,5);S(r,7,m[2],{font:{bold:true}});M(r,7,r,8);S(r,9,m[3]);M(r,9,r,10)});
+const heads=['S.No','Item No.','Description','Qty','UoM','Unit Price (Excl. VAT)','Gross Amount (Qty x Price)','Line Disc %','Line Discount','Line Amount (Excl. VAT)','VAT %'],H0=9;heads.forEach((h,c)=>S(H0,c,h,HD));
+const a=H0+2,z=H0+1+n;
+t.ls.forEach((l,i)=>{const r=H0+1+i,x=r+1,b={b:1};S(r,0,i+1,b);S(r,1,l.no,b);S(r,2,l.d,b);S(r,3,l.q,b);S(r,4,l.u,b);S(r,5,l.p,Object.assign({z:NUM},b));S(r,6,l.gross,Object.assign({z:NUM,f:`ROUND(D${x}*F${x},2)`},b));S(r,7,l.dc,Object.assign({z:'0.##"%"'},b));S(r,8,l.disc,Object.assign({z:NUM,f:`G${x}-J${x}`},b));S(r,9,l.net,Object.assign({z:NUM},b));S(r,10,l.vat,Object.assign({z:'0.##"%"'},b))});
+const tr=H0+1+n,tf={font:{bold:true},fill:{fgColor:{rgb:'DDEBF7'}},b:1};S(tr,0,'TOTAL',tf);for(let c=1;c<=10;c++)S(tr,c,'',tf);M(tr,0,tr,2);
+S(tr,3,t.qty,Object.assign({f:`SUM(D${a}:D${z})`},tf));S(tr,6,t.gross,Object.assign({z:NUM,f:`SUM(G${a}:G${z})`},tf));S(tr,8,t.disc,Object.assign({z:NUM,f:`SUM(I${a}:I${z})`},tf));S(tr,9,t.sub,Object.assign({z:NUM,f:`SUM(J${a}:J${z})`},tf));
+const b0=tr+2,lb={font:{bold:true},al:{horizontal:'right'}},ex=b0+1,sx=b0+1;
+S(b0,7,'Subtotal (Excl. VAT)',lb);M(b0,7,b0,8);S(b0,9,t.sub,{z:NUM,f:`J${tr+1}`,b:1});
+S(b0+1,7,'Less: Invoice discount %',lb);M(b0+1,7,b0+1,8);S(b0+1,10,t.ip,{z:'0.##"%"',b:1});S(b0+1,9,-t.ia,{z:NUM,f:`-ROUND(J${b0+1}*K${b0+2}/100,2)`,b:1});
+S(b0+2,7,'Total (Excl. VAT)',lb);M(b0+2,7,b0+2,8);S(b0+2,9,t.te,{z:NUM,f:`J${b0+1}+J${b0+2}`,b:1});
+S(b0+3,7,'VAT',lb);M(b0+3,7,b0+3,8);S(b0+3,9,t.vat,{z:NUM,f:`ROUND(SUMPRODUCT(J${a}:J${z},K${a}:K${z})/100*(1-K${b0+2}/100),2)`,b:1});S(b0+3,10,t.vp.length===1?t.vp[0]:'',{z:'0.##"%"',b:1});
+S(b0+4,7,'TOTAL (Incl. VAT) TZS',{font:{bold:true},al:{horizontal:'right'}});M(b0+4,7,b0+4,8);S(b0+4,9,t.ti,{z:NUM,f:`J${b0+3}+J${b0+4}`,font:{bold:true},fill:{fgColor:{rgb:'DDEBF7'}},b:1});
+S(b0,0,'Amount in words:',{font:{bold:true}});S(b0+1,0,inWords(t.ti),{al:{wrapText:true,vertical:'top'}});M(b0+1,0,b0+3,5);
+S(b0+4,0,'Total cartons: '+t.qty+'    Total CBM: '+t.cbm.toFixed(3));M(b0+4,0,b0+4,5);
+const nr=b0+6;S(nr,0,'Notes / bank details:',{font:{bold:true}});S(nr+1,0,clean($('p_note').value),{al:{wrapText:true,vertical:'top'}});M(nr+1,0,nr+3,10);
+S(nr+5,0,'Prepared by: '+clean($('p_by').value),{});M(nr+5,0,nr+5,4);S(nr+5,7,'Authorised signature: ______________',{});M(nr+5,7,nr+5,10);
+ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:nr+5,c:10}});ws['!merges']=mg;ws['!cols']=[6,12,42,8,8,16,18,10,16,20,8].map(w=>({wch:w}));ws['!rows']=[];ws['!rows'][H0]={hpt:32};
+const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Proforma Invoice');const data=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+__dlUse().then(dl=>{if(!dl){msg('Excel download is not available in this view.');return}dl.save({filename:'Proforma_Invoice_'+($('p_no').value||'PI')+'.xlsx',data:new Uint8Array(data)}).catch(e=>{if(e&&e.code!=='declined')msg('Could not save the file: '+(e.message||e.code))})})};
+})();
+</script>
+<script>(function(){
+const $=id=>document.getElementById(id);
+const clean=v=>String(v==null?'':v).replace(/\s+/g,' ').trim(),num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?0:n};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=v=>(Math.round(v*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
+const msg=t=>{const m=$('r_msg');m.textContent=t;m.style.display=t?'block':'none'};
+const ser=n=>new Date(Math.round((n-25569)*864e5)).toISOString().slice(0,10);
+const dr=t=>{const m=String(t).match(/(\d\d)\/(\d\d)\/(\d\d)\s*\.\.\s*(\d\d)\/(\d\d)\/(\d\d)/);return m?['20'+m[3]+'-'+m[2]+'-'+m[1],'20'+m[6]+'-'+m[5]+'-'+m[4]]:null};
+const dd=v=>typeof v==='number'&&v>20000?ser(v):(String(v).match(/^\d{4}-\d\d-\d\d/)||[''])[0];
+const D={bud:null,sales:null,stock:null,stn:null};let ROWS=[],GRP=[],TOT={},CFG={},SK='sh',SD=-1;
+async function sheetRows(file,pick){const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});const names=[...wb.SheetNames.filter(n=>pick.pref&&pick.pref.test(n)),...wb.SheetNames];
+for(const n of names){const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''});const h=a.findIndex((r,i)=>i<10&&pick.test(r.map(c=>clean(c).toLowerCase())));if(h>=0)return{a,h,n}}throw 'Required columns not found in this file'}
+const ix=(H,...k)=>{for(const x of k){const i=H.findIndex(h=>typeof x==='string'?h===x:x.test(h));if(i>=0)return i}return -1};
+const FG=s=>/^FG\//i.test(s);
+async function load(k,file){const st=$('r_s'+k);st.textContent='Reading…';
+try{if(k==='1'){const mon=$('r_mon').value;D.bud=await file.arrayBuffer();D.budFile=file;st.textContent='Loaded (month picked when calculating)';}
+else if(k==='2'){const {a,h,n}=await sheetRows(file,{test:r=>r.includes('date filter')&&r.includes('net sold qty')});const H=a[h].map(c=>clean(c).toLowerCase()),c=s=>ix(H,s);
+const M={};let s0='9',e0='',rows=0;a.slice(h+1).forEach(r=>{const no=clean(r[c('no.')]);if(!FG(no))return;const d=dr(r[c('date filter')]);if(d){if(d[0]<s0)s0=d[0];if(d[1]>e0)e0=d[1]}const x=M[no]||(M[no]={d:clean(r[c('description')]),g:clean(r[c('product group code1')]),c:clean(r[c('class')]),q:0,v:0});x.q+=num(r[c('net sold qty')]);x.v+=num(r[c('net value excld. vat')]);rows++});
+D.sales={M,s:s0,e:e0};if(e0&&!$('r_mon').value)$('r_mon').value=e0.slice(0,7);st.textContent=Object.keys(M).length+' items, sales period '+s0+' to '+e0}
+else if(k==='3'){const {a,h}=await sheetRows(file,{pref:/^items?$/i,test:r=>r.includes('no.')&&(r.includes('inventory')||r.includes('net change'))});const H=a[h].map(c=>clean(c).toLowerCase()),c=s=>ix(H,s);const inv=ix(H,'inventory','net change');
+const M={};a.slice(h+1).forEach(r=>{const no=clean(r[c('no.')]);if(!FG(no))return;M[no]={d:clean(r[c('description')]),g:clean(r[c('product group code1')]),c:clean(r[c('class')]),sc:clean(r[c('sub class')]),st:num(r[inv]),pcs:num(r[c('inventory in pcs')]),so:num(r[c('qty. on sales order')])}});D.stock=M;st.textContent=Object.keys(M).length+' FG items, '+fmt(Object.values(M).reduce((s,x)=>s+x.st,0))+' cartons in stock'}
+else{const {a,h}=await sheetRows(file,{test:r=>r.includes('item no.')&&r.includes('quantity')});const H=a[h].map(c=>clean(c).toLowerCase()),c=s=>ix(H,s);const L=[];
+a.slice(h+1).forEach(r=>{const no=clean(r[c('item no.')]);if(!FG(no))return;L.push({no,q:num(r[c('quantity')]),u:clean(r[c('unit of measure')]),d:dd(r[c('shipment date')]||r[c('posting date')]),doc:clean(r[c('document no.')]),desc:clean(r[c('description')])})});D.stn=L;
+const docs=new Set(L.map(l=>l.doc));st.textContent=L.length+' FG lines in '+docs.size+' shipments'}
+refresh()}catch(x){st.textContent='Error: '+x}}
+function budCol(){return(async()=>{const mon=$('r_mon').value;if(!D.budFile||!mon)return null;const y=+mon.slice(0,4),m=+mon.slice(5,7),wb=XLSX.read(D.bud,{type:'array'});
+const names=[...wb.SheetNames.filter(n=>n.trim()===String(y)),...wb.SheetNames.filter(n=>/consol/i.test(n)),...wb.SheetNames];
+for(const n of names){const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''});const h=a.findIndex((r,i)=>i<8&&r.some(c=>/^code$/i.test(clean(c))));if(h<0)continue;
+const col=a[h].findIndex(v=>typeof v==='number'&&v>30000&&ser(v).startsWith(mon));if(col<0)continue;const cc=a[h].findIndex(c=>/^code$/i.test(clean(c))),pc=a[h].findIndex(c=>/^price/i.test(clean(c))),dc=a[h].findIndex(c=>/desc/i.test(clean(c)));
+const M={};a.slice(h+1).forEach(r=>{const no=clean(r[cc]);if(!FG(no))return;M[no]={q:num(r[col]),p:pc<0?0:num(r[pc]),d:clean(r[dc]),sec:clean(r[0])}});return{M,sheet:n}}return null})()}
+let BUD=null;
+async function refresh(){BUD=await budCol();if(D.budFile&&$('r_mon').value)$('r_s1').textContent=BUD?Object.keys(BUD.M).length+' items, budget for '+$('r_mon').value+' (sheet "'+BUD.sheet+'")':'No column for '+$('r_mon').value+' found in the budget file';calc();render()}
+function calc(){ROWS=[];const mon=$('r_mon').value;if(!mon||!(BUD||D.sales||D.stock)){return}
+const [Y,Mo]=mon.split('-').map(Number),dim=new Date(Y,Mo,0).getDate(),end=D.sales&&D.sales.e&&D.sales.e.startsWith(mon)?+D.sales.e.slice(8):dim,rem=Math.max(0,dim-end),el=Math.max(1,end);
+const basis=$('r_basis').value,buf=(+$('r_buf').value||0)/100,up=$('r_up').checked,tr=$('r_tr').checked;CFG={mon,dim,end,rem,el,basis,buf,up,tr};
+const S=D.sales?D.sales.M:{},K=D.stock||{},B=BUD?BUD.M:{},N={},pcs={};
+(D.stn||[]).forEach(l=>{if(l.d&&!l.d.startsWith(mon))return;let q=l.q;if(/pcs|pc$/i.test(l.u)){const x=K[l.no];const pp=x&&x.st>0&&x.pcs?x.pcs/x.st:0;q=pp?q/pp:q}N[l.no]=(N[l.no]||0)+q});
+const keys=new Set([...Object.keys(B),...Object.keys(S),...Object.keys(K),...Object.keys(N)]);
+keys.forEach(no=>{const b=B[no]||{},s=S[no]||{},k=K[no]||{},bud=b.q||0,sold=s.q||0,stock=k.st||0,stn=N[no]||0,bal=Math.max(0,bud-sold),runr=sold/el*rem;
+const dem0=basis==='bud'?bal:basis==='run'?runr:Math.max(bal,runr),dem=dem0*(1+buf),avail=Math.max(0,stock)+(tr?stn:0);let sf=Math.max(0,dem-avail);if(up&&sf>0)sf=Math.ceil(sf-1e-9);
+const price=b.p||0,st=sf>0?'Request from HQ':dem>0?'Sufficient':(stock>0?'Excess stock':'No activity');
+ROWS.push({no,d:b.d||s.d||k.d||'',g:k.g||s.g||'Other',c:k.c||s.c||'',bud,sold,ach:bud>0?sold/bud:null,bal,stock,stn,run:runr,dem,sf,val:sf*price,price,sec:b.sec||'',st})});
+const g={};ROWS.forEach(r=>{const x=g[r.g]||(g[r.g]={g:r.g,bud:0,sold:0,bal:0,stock:0,stn:0,sf:0,val:0});['bud','sold','bal','stock','stn','sf','val'].forEach(f=>x[f]+=r[f])});
+GRP=Object.values(g).filter(x=>x.bud||x.sold||x.stock||x.stn||x.sf).sort((a,b)=>b.bud-a.bud);TOT=GRP.reduce((t,x)=>{['bud','sold','bal','stock','stn','sf','val'].forEach(f=>t[f]+=x[f]);return t},{bud:0,sold:0,bal:0,stock:0,stn:0,sf:0,val:0})}
+const cols=[['g','Product group','t'],['c','Class','t'],['no','Item','t'],['d','Description','t'],['bud','Budget','n'],['sold','Sales MTD','n'],['ach','Ach %','p'],['bal','Balance budget','n'],['stock','Stock (warehouse + vehicle)','n'],['stn','STN received','n'],['dem','Demand for rest of month','n'],['sf','Request from HQ','n'],['val','Value (budget price)','n'],['st','Status','t']];
+function filt(){const g=$('r_fg').value,c=$('r_fc').value,s=$('r_fs').value,q=$('r_q').value.trim().toLowerCase();return ROWS.filter(r=>(!g||r.g===g)&&(!c||r.c===c)&&(!s||r.st===s)&&(!q||(r.no+' '+r.d).toLowerCase().includes(q))&&(r.bud||r.sold||r.stock||r.stn||r.sf)).sort((a,b)=>{const x=a[SK],y=b[SK];return(typeof x==='number'||typeof y==='number'?(x==null?-1e18:x)-(y==null?-1e18:y):String(x).localeCompare(String(y),undefined,{numeric:true}))*SD})}
+function fill(){const sel=(id,all,l)=>{const v=$(id).value;$(id).innerHTML=`<option value="">${all}</option>`+l.map(x=>`<option>${esc(x)}</option>`).join('');$(id).value=v};sel('r_fg','All product groups',[...new Set(ROWS.map(r=>r.g))].sort());sel('r_fc','All classes',[...new Set(ROWS.filter(r=>!$('r_fg').value||r.g===$('r_fg').value).map(r=>r.c).filter(Boolean))].sort())}
+const hs='style="position:static;background:#1f4e78;color:#fff;white-space:normal;text-align:center"';
+function render(){fill();const el=$('r_kp');if(!ROWS.length){el.innerHTML='';$('r_gb').innerHTML='';$('r_tb').innerHTML='';$('r_th').innerHTML='';$('r_gh').innerHTML='';$('r_info').textContent='Upload the four files to see the requisition.';return}
+const T=TOT;$('r_info').textContent='Month '+CFG.mon+' · sales up to day '+CFG.end+' of '+CFG.dim+' ('+CFG.rem+' days left) · demand = '+({bud:'balance budget',run:'MTD sales pace',max:'higher of balance budget and sales pace'})[CFG.basis]+(CFG.buf?' + '+(CFG.buf*100)+'% buffer':'')+' · STN of this month only, '+(CFG.tr?'counted as incoming':'already inside stock');
+el.innerHTML=[['Branch budget',T.bud],['Sales MTD',T.sold],['Achievement',T.bud?(T.sold/T.bud*100).toFixed(1)+'%':'-'],['Balance budget',T.bal],['Stock held',T.stock],['STN received',T.stn],['Request from HQ',T.sf],['Request value',T.val]].map(([l,v])=>`<div class="k"><span>${l}</span><div class="${l==='Request from HQ'?'bad':''}">${typeof v==='number'?fmt(v):v}</div></div>`).join('');
+$('r_gh').innerHTML='<tr>'+['Product group','Budget','Sales MTD','Ach %','Balance budget','Stock held','STN received','Request from HQ','Value'].map(h=>`<th ${hs}>${h}</th>`).join('')+'</tr>';
+const gr=x=>`<td class="n">${fmt(x.bud)}</td><td class="n">${fmt(x.sold)}</td><td class="n">${x.bud?(x.sold/x.bud*100).toFixed(1)+'%':'-'}</td><td class="n">${fmt(x.bal)}</td><td class="n">${fmt(x.stock)}</td><td class="n">${fmt(x.stn)}</td><td class="n ${x.sf?'bad':''}">${fmt(x.sf)}</td><td class="n">${fmt(x.val)}</td>`;
+$('r_gb').innerHTML=GRP.map(x=>`<tr><td>${esc(x.g)}</td>${gr(x)}</tr>`).join('')+`<tr style="font-weight:700;background:var(--hd)"><td>TOTAL</td>${gr(T)}</tr>`;
+$('r_th').innerHTML='<tr>'+cols.map(c=>`<th class="${c[2]==='t'?'':'n'}" onclick="window.__rs('${c[0]}')">${c[1]}${SK===c[0]?(SD>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
+const L=filt();$('r_cnt').textContent=L.length+' items';
+$('r_tb').innerHTML=L.map(r=>`<tr>${cols.map(c=>{const v=r[c[0]];return c[2]==='n'?`<td class="n ${c[0]==='sf'&&v?'bad':''}">${fmt(v)}</td>`:c[2]==='p'?`<td class="n">${v==null?'-':(v*100).toFixed(1)+'%'}</td>`:`<td${c[0]==='st'&&v==='Request from HQ'?' class="bad"':''}>${esc(v)}</td>`}).join('')}</tr>`).join('')}
+window.__rs=k=>{SD=SK===k?-SD:-1;SK=k;render()};
+['1','2','3','4'].forEach(k=>$('r_f'+k).onchange=async e=>{const f=e.target.files[0];if(f){if(k==='1'){D.budFile=f;D.bud=await f.arrayBuffer();$('r_s1').textContent='Loaded';await refresh()}else await load(k,f)}e.target.value=''});
+['r_mon'].forEach(i=>$(i).addEventListener('change',refresh));['r_basis','r_buf','r_up','r_tr'].forEach(i=>$(i).addEventListener('change',()=>{calc();render()}));
+['r_fg','r_fs'].forEach(i=>$(i).addEventListener('change',()=>{if(i==='r_fg')$('r_fc').value='';render()}));$('r_fc').addEventListener('change',render);$('r_q').addEventListener('input',render);
+$('r_x').onclick=()=>{if(!ROWS.length)return;const wb=XLSX.utils.book_new(),T=TOT,C=CFG,HD={fill:{fgColor:{rgb:'1F4E78'}},font:{bold:true,color:{rgb:'FFFFFF'}},alignment:{horizontal:'center',vertical:'center',wrapText:true}},r2=v=>Math.round(v*100)/100;
+const sheet=(aoa,name,w,hr,numFrom)=>{const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=w.map(x=>({wch:x}));(Array.isArray(hr)?hr:[hr]).forEach(h=>aoa[h].forEach((v,j)=>{const a=XLSX.utils.encode_cell({r:h,c:j});if(ws[a]&&v!=='')ws[a].s=HD}));XLSX.utils.book_append_sheet(wb,ws,name);return ws};
+const ach=T.bud?T.sold/T.bud:0,mlab=C.mon;
+const sum=[['DODOMA BRANCH – STOCK REQUISITION REPORT'],['Month: '+mlab+'   |   Sales up to day '+C.end+' of '+C.dim+'   |   Quantities in cartons'],[],['Key figures','Cartons'],['Branch budget for the month',r2(T.bud)],['Sales achieved (MTD)',r2(T.sold)],['Achievement %',+(ach*100).toFixed(1)],['Balance budget still to sell',r2(T.bal)],['Stock held (warehouse + vehicle)',r2(T.stock)],['STN received from HQ',r2(T.stn)],['REQUISITION TO HQ (shortfall)',r2(T.sf)],['Value of requisition (at budget price, TZS)',r2(T.val)],[],['Product group summary'],['Product group','Budget','Sales MTD','Ach %','Balance budget','Stock held','STN received','Request from HQ','Value (TZS)'],
+...GRP.map(x=>[x.g,r2(x.bud),r2(x.sold),x.bud?+(x.sold/x.bud*100).toFixed(1):'',r2(x.bal),r2(x.stock),r2(x.stn),r2(x.sf),r2(x.val)]),['TOTAL',r2(T.bud),r2(T.sold),+(ach*100).toFixed(1),r2(T.bal),r2(T.stock),r2(T.stn),r2(T.sf),r2(T.val)]];
+const ws1=sheet(sum,'Summary',[44,14,14,10,16,14,14,16,18],[3,14]);ws1['A1'].s={font:{bold:true,sz:14}};ws1['A11'].s={font:{bold:true,color:{rgb:'C00000'}}};ws1['B11'].s={font:{bold:true,color:{rgb:'C00000'}}};
+const H=['Product group','Class','Item','Description','Budget','Sales MTD','Ach %','Balance budget','Stock (warehouse + vehicle)','STN received','Demand for rest of month','Request from HQ (cartons)','Value (TZS)','Status'];
+const row=r=>[r.g,r.c,r.no,r.d,r2(r.bud),r2(r.sold),r.ach==null?'':+(r.ach*100).toFixed(1),r2(r.bal),r2(r.stock),r2(r.stn),r2(r.dem),r2(r.sf),r2(r.val),r.st];
+const req=ROWS.filter(r=>r.sf>0).sort((a,b)=>a.g.localeCompare(b.g)||b.sf-a.sf);
+sheet([['REQUISITION LIST TO HQ – '+mlab],H,...req.map(row),['TOTAL','','','',...[T.bud,T.sold].map(r2),'',r2(T.bal),r2(T.stock),r2(T.stn),'',r2(T.sf),r2(T.val),'']],'Requisition to HQ',[16,14,12,42,10,10,8,12,14,12,14,16,16,16],1);
+sheet([['ALL ITEMS – '+mlab],H,...ROWS.filter(r=>r.bud||r.sold||r.stock||r.stn).sort((a,b)=>a.g.localeCompare(b.g)||a.no.localeCompare(b.no)).map(row)],'Item detail',[16,14,12,42,10,10,8,12,14,12,14,16,16,16],1);
+const ST=(D.stn||[]).filter(l=>!l.d||l.d.startsWith(C.mon));sheet([['STN RECEIVED FROM HQ'],['Document no.','Shipment date','Item','Description','Quantity','Unit'],...ST.map(l=>[l.doc,l.d,l.no,l.desc,l.q,l.u])],'STN received',[18,14,12,44,10,8],1);
+const notes=[['HOW THIS REPORT IS CALCULATED'],[],['Budget','Monthly budget per item for '+mlab+' from the budget file (cartons).'],['Sales MTD','Net sold quantity from the sales file, month to date.'],['Balance budget','Budget − Sales MTD (not below zero).'],['Stock held','ERP inventory of finished goods at warehouse and vehicles.'],['STN received','Stock transfer shipments from HQ dated in '+mlab+' (earlier shipments are not counted). '+(C.tr?'Counted as incoming stock not yet in ERP stock.':'Treated as already inside the stock figure, shown for information.')],['Demand for rest of month',({bud:'Balance budget',run:'Sales pace: Sales MTD ÷ '+C.end+' days × '+C.rem+' days left',max:'Higher of balance budget and sales pace'})[C.basis]+(C.buf?' + '+C.buf*100+'% safety buffer':'')],['Request from HQ','Demand − available stock'+(C.tr?' (stock + STN)':'')+(C.up?', rounded up to whole cartons':'')+', never below zero.'],['Value','Request quantity × budget price per carton.']];
+sheet(notes,'Notes',[28,100],[0]);
+const data=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+__dlUse().then(dl=>{if(!dl){msg('Excel download is not available in this view.');return}dl.save({filename:'Dodoma_Stock_Requisition_'+mlab+'.xlsx',data:new Uint8Array(data)}).catch(e=>{if(e&&e.code!=='declined')msg('Could not save the file: '+(e.message||e.code))})})};
+render();
+})();
+</script>
+<script>(function(){
+const $=id=>document.getElementById(id);
+const clean=v=>String(v==null?'':v).replace(/\s+/g,' ').trim(),U=s=>clean(s).toUpperCase(),num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?0:n};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=v=>(Math.round(v*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
+const pc=v=>v==null?'-':(v*100).toFixed(1)+'%',gp=v=>v==null?'-':(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)+'%';
+const msg=t=>{const m=$('w_msg');m.textContent=t;m.style.display=t?'block':'none'};
+const dr=t=>{const m=String(t).match(/(\d\d)\/(\d\d)\/(\d\d)\s*\.\.\s*(\d\d)\/(\d\d)\/(\d\d)/);return m?['20'+m[3]+'-'+m[2]+'-'+m[1],'20'+m[6]+'-'+m[5]+'-'+m[4]]:null};
+const SECN={TOTAL:'Toothpaste',TOTAL2:'Toothbrush',TOTAL3:'Foods',TOTAL4:'Cosmetics',TOTAL5:'Chaibora & Dabaga'};
+let TG=null,CY=[],LYF=[],OUT=null;
+const ten=r=>/\b10 ?GM/.test(r.d);
+const RULES={'TATP & HERBAL':r=>r.c==='TOOTHPASTE'&&((r.sc==='TATP'&&!ten(r))||r.sc==='HERBAL'),'TATP 10 GM':r=>r.c==='TOOTHPASTE'&&r.sc==='TATP'&&ten(r),'GEL':r=>r.c==='TOOTHPASTE'&&r.sc==='GEL','DOCTOR .W':r=>r.c==='TOOTHPASTE'&&r.sc==='DOCTOR .W','CAVITY FIG':r=>r.c==='TOOTHPASTE'&&r.sc==='CAVITY FIG','W.D CHARCO':r=>r.c==='TOOTHPASTE'&&r.sc==='W.D CHARCO',
+'ADVANCED':r=>r.c==='TOOTHBRUSH'&&r.sc==='ADVANCED','REGULAR':r=>r.c==='TOOTHBRUSH'&&r.sc==='REGULAR','SQUASHES':r=>r.c==='SQUASHES','BAKPOWDER':r=>r.sc==='BAKPOWDER','BICARB':r=>r.sc==='BICARB','MASALA':r=>r.sc==='MASALA','VINEGAR':r=>r.sc==='VINEGAR','TRADING (JAM)':r=>r.c==='JAM',
+'PETJELLY':r=>r.sc==='PETJELLY','GLYCERINE':r=>r.sc==='GLYCERINE','CREAM & LOTIONS':r=>r.sc==='CREAM'||r.sc==='LOTIONS','HAIRCARE':r=>r.c==='HAIRCARE','HAIR EXTEN':r=>r.c==='HAIR EXTEN','CHAIBORA':r=>r.g==='CHAIBORA'&&r.c!=='CAFÉ','CAFÉ':r=>r.c==='CAFÉ','DABAGA':r=>r.g==='DABAGA'&&r.c!=='JAM'};
+function classify(){const cats=TG?TG.cats:[];[...CY,...LYF].forEach(r=>{r.k='Other (no target)';for(const c of cats){const f=RULES[U(c.n)]||(x=>U(c.n)===x.sc||U(c.n)===x.c||U(c.n)===x.g);if(f(r)){r.k=c.n;break}}})}
+async function rows(file,test){const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});for(const n of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''});const h=a.findIndex((r,i)=>i<8&&test(r.map(c=>clean(c).toLowerCase())));if(h>=0)return{a,h,n}}throw 'Required columns not found in this file'}
+async function loadSales(file){const {a,h}=await rows(file,r=>r.includes('date filter')&&r.includes('net sold qty')),H=a[h].map(c=>clean(c).toLowerCase()),c=s=>H.indexOf(s),A={};
+a.slice(h+1).forEach(r=>{const d=dr(r[c('date filter')]);if(!d)return;const q=num(r[c('net sold qty')]),v=num(r[c('net value excld. vat')]);if(!q&&!v)return;const ty=U(r[c('type of sales')]);
+const o={s:d[0],e:d[1],sp:clean(r[c('sales person filter')])||(/^(CASH|CREDIT)$/.test(ty)?ty:'?'),g:U(r[c('product group code1')]),c:U(r[c('class')]),sc:U(r[c('sub class')]),d:U(r[c('description')])},k=[o.s,o.e,o.sp,o.g,o.c,o.sc,ten(o)?1:0].join('|');
+if(A[k]){A[k].q+=q;A[k].v+=v}else A[k]=Object.assign(o,{q,v})});return Object.values(A)}
+function fill(){const pv=$('w_per').value,rg=ranges();$('w_per').innerHTML=rg.map(x=>`<option value="${x}">${x.replace('..',' to ')}</option>`).join('');if(rg.includes(pv))$('w_per').value=pv;const sec=$('w_sec').value,sp=$('w_sp').value,secs=TG?[...new Set(TG.cats.map(x=>x.sec))]:[];
+$('w_sec').innerHTML='<option value="">All sections</option>'+secs.map(s=>`<option>${esc(s)}</option>`).join('');$('w_sec').value=sec;
+$('w_sp').innerHTML='<option value="">All salespeople</option>'+(TG?TG.people.map(p=>`<option value="${esc(p.c)}">${esc(p.c+' – '+p.n)}</option>`).join(''):'');$('w_sp').value=sp}
+const ranges=()=>[...new Set(CY.map(r=>r.s+'..'+r.e))].sort((a,b)=>a.split('..')[1]<b.split('..')[1]?1:-1);
+function period(){if(!CY.length)return null;const rg=ranges(),v=$('w_per').value,k=rg.includes(v)?v:rg[0],x=k.split('..');return{s:x[0],e:x[1]}}
+const sh=(s,n)=>(+s.slice(0,4)+n)+s.slice(4);
+function build(){const P=period();if(!TG||!P)return null;const cats=[...TG.cats,{n:'Other (no target)',sec:'Other'}];
+const cur=CY.filter(r=>r.s>=P.s&&r.e<=P.e),l0=sh(P.s,-1),l1=sh(P.e,-1),ly=[...LYF,...CY.filter(r=>r.s>=l0&&r.e<=l1)];
+const S={},L={},T={};TG.people.forEach(p=>{T[p.c]=p.v});const add=(M,r,f)=>{(M[r.sp]=M[r.sp]||{})[r.k]=((M[r.sp]||{})[r.k]||0)+r[f]};cur.forEach(r=>add(S,r,'q'));ly.forEach(r=>add(L,r,'q'));
+const people=[...TG.people.map(p=>({c:p.c,n:p.n})),...[...new Set([...Object.keys(S),...Object.keys(L)])].filter(c=>!T[c]).map(c=>({c,n:c==='?'?'Unknown':c}))];
+const end=+P.e.slice(8),dim=new Date(+P.e.slice(0,4),+P.e.slice(5,7),0).getDate(),sameMonth=P.s.slice(0,7)===P.e.slice(0,7),months=Math.max(1,(+P.e.slice(0,4)-(+P.s.slice(0,4)))*12+(+P.e.slice(5,7))-(+P.s.slice(5,7))+1);
+const isoD=d=>d.toISOString().slice(0,10),nx=i=>{const d=new Date(i+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1);return isoD(d)};
+const hol=new Set(($('w_hol').value||'').split(/[,\s;]+/).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x))),wf=$('w_from').value||nx(P.e),mEnd=isoD(new Date(Date.UTC(+P.e.slice(0,4),+P.e.slice(5,7),0)));
+let wd=0;for(let d=wf,n=0;d<=mEnd&&n<400;d=nx(d),n++){if(new Date(d+'T00:00:00Z').getUTCDay()!==0&&!hol.has(d))wd++}
+return{P,cats,S,L,T,people,hasLY:ly.length>0,frac:sameMonth?end/dim:1,months,wd,wf,mEnd,hol:hol.size}}
+const stat=(a,t1,t2)=>a==null?'No target':a>=t1?'Achieved':a>=t2?'On track':'Behind',sc=s=>({'Achieved':'sa','On track':'so','Behind':'sb'}[s]||'');
+const sumK=(M,p,ks)=>ks.reduce((a,k)=>a+(((M[p]||{})[k])||0),0);
+function personRows(B,ks,t1,t2,spF){const rows=B.people.filter(p=>!spF||p.c===spF).map(p=>{const t=sumK(B.T,p.c,ks)*B.months,s=sumK(B.S,p.c,ks),l=sumK(B.L,p.c,ks),a=t>0?s/t:null;return{c:p.c,n:p.n,t,s,l,a,bal:Math.max(0,t-s),pace:t>0&&B.frac?s/(t*B.frac):null,g:B.hasLY&&l>0?(s-l)/l:null,st:stat(a,t1,t2)}}).filter(r=>r.t||r.s||r.l);
+[...rows].sort((x,y)=>(y.a==null?-1:y.a)-(x.a==null?-1:x.a)||y.s-x.s).forEach((r,i)=>r.rk=i+1);return rows}
+const catKs=(B,sec)=>B.cats.filter(c=>!sec||c.sec===sec).map(c=>c.n);
+function run(){OUT=null;const th=$('w_th'),tb=$('w_tb');const B=build();if(!B){th.innerHTML='';tb.innerHTML='';$('w_kp').innerHTML='';return}OUT=B;
+const t1=+$('w_t1').value||100,t2=+$('w_t2').value||80,sec=$('w_sec').value,spF=$('w_sp').value,view=$('w_view').value,met=$('w_met').value;
+const ks=catKs(B,sec),hs='style="position:static;background:#1f4e78;color:#fff;white-space:normal;text-align:center"',h=a=>'<tr>'+a.map(x=>`<th ${hs}>${x}</th>`).join('')+'</tr>';
+$('w_info').textContent='Sales period '+B.P.s+' to '+B.P.e+' · target = monthly target'+(B.months>1?' × '+B.months+' months':'')+' · last year '+(B.hasLY?'data found':'not available (upload the optional file for growth / degrowth)')+' · working days left (Sundays'+(B.hol?' and holidays':'')+' not counted): '+B.wd+' ('+B.wf+' to '+B.mEnd+')';
+const tot=rs=>{const t=rs.reduce((a,r)=>a+r.t,0),s=rs.reduce((a,r)=>a+r.s,0),l=rs.reduce((a,r)=>a+r.l,0),a=t>0?s/t:null;return{t,s,l,a,bal:Math.max(0,t-s),pace:t>0&&B.frac?s/(t*B.frac):null,g:B.hasLY&&l>0?(s-l)/l:null,st:stat(a,t1,t2)}};
+const gc=v=>v==null?'':v>=0?'sa':'sb',gl=v=>v==null?'':v>=0?'Growth':'Degrowth',pd=b=>b<=0?0:B.wd>0?b/B.wd:null,pdt=v=>v==null?'-':fmt(v);
+let T0;
+if(view==='person'){const rs=personRows(B,ks,t1,t2,spF);T0=tot(rs);th.innerHTML=h(['Rank','Code','Salesperson','Target','Sales','Achievement %','Pending target (balance)','Working days left','Required per day','Pace %','Last year','Growth / degrowth','Status']);
+const row=(r,b)=>`<tr${b?' style="font-weight:700;background:var(--hd)"':''}><td class="n">${b?'':r.rk}</td><td>${b?'':esc(r.c)}</td><td>${b?'TOTAL':esc(r.n)}</td><td class="n">${fmt(r.t)}</td><td class="n">${fmt(r.s)}</td><td class="n">${pc(r.a)}</td><td class="n">${fmt(r.bal)}</td><td class="n">${B.wd}</td><td class="n" style="font-weight:700">${pdt(pd(r.bal))}</td><td class="n">${pc(r.pace)}</td><td class="n">${B.hasLY?fmt(r.l):'-'}</td><td class="n ${gc(r.g)}">${gp(r.g)} ${gl(r.g)}</td><td><span class="${sc(r.st)}">${r.st}</span></td></tr>`;
+tb.innerHTML=rs.map(r=>row(r)).join('')+row(T0,1)}
+else if(view==='cat'){th.innerHTML=h(['Section','Category','Target','Sales','Achievement %','Pending target (balance)','Working days left','Required per day','Last year','Growth / degrowth','Status']);let out='';const ppl=B.people.filter(p=>!spF||p.c===spF).map(p=>p.c);T0={t:0,s:0,l:0};
+[...new Set(B.cats.filter(c=>!sec||c.sec===sec).map(c=>c.sec))].forEach(sn=>{const items=B.cats.filter(c=>c.sec===sn).map(c=>{const t=ppl.reduce((a,p)=>a+((B.T[p]||{})[c.n]||0),0)*B.months,s=ppl.reduce((a,p)=>a+(((B.S[p]||{})[c.n])||0),0),l=ppl.reduce((a,p)=>a+(((B.L[p]||{})[c.n])||0),0);return{n:c.n,t,s,l}}).filter(x=>x.t||x.s||x.l);
+const fm=(x,b)=>{const a=x.t>0?x.s/x.t:null,g=B.hasLY&&x.l>0?(x.s-x.l)/x.l:null,st=stat(a,t1,t2);return`<tr${b?' style="font-weight:700;background:var(--hd)"':''}><td>${b?'':esc(sn)}</td><td>${esc(b?'Total '+sn:x.n)}</td><td class="n">${fmt(x.t)}</td><td class="n">${fmt(x.s)}</td><td class="n">${pc(a)}</td><td class="n">${fmt(Math.max(0,x.t-x.s))}</td><td class="n">${B.wd}</td><td class="n" style="font-weight:700">${pdt(pd(Math.max(0,x.t-x.s)))}</td><td class="n">${B.hasLY?fmt(x.l):'-'}</td><td class="n ${gc(g)}">${gp(g)} ${gl(g)}</td><td><span class="${sc(st)}">${st}</span></td></tr>`};
+if(!items.length)return;out+=items.map(x=>fm(x)).join('')+fm({t:items.reduce((a,x)=>a+x.t,0),s:items.reduce((a,x)=>a+x.s,0),l:items.reduce((a,x)=>a+x.l,0)},1);items.forEach(x=>{T0.t+=x.t;T0.s+=x.s;T0.l+=x.l})});
+T0.a=T0.t>0?T0.s/T0.t:null;T0.g=B.hasLY&&T0.l>0?(T0.s-T0.l)/T0.l:null;T0.st=stat(T0.a,t1,t2);tb.innerHTML=out}
+else{const cs=B.cats.filter(c=>(!sec||c.sec===sec)).filter(c=>B.people.some(p=>((B.T[p.c]||{})[c.n]||0)||((B.S[p.c]||{})[c.n]||0)||((B.L[p.c]||{})[c.n]||0)));
+const PAL=['#1f4e78','#7b3f98','#1b7f5c','#b45309','#9d174d','#0e7490','#4d7c0f','#a16207','#6d28d9','#be123c'],hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`},colr=i=>i>=cs.length?'#374151':PAL[i%PAL.length];
+const hd=(i,x,ex)=>`<th ${ex||''} style="position:static;background:${colr(i)};color:#fff;white-space:normal;text-align:center">${x}</th>`,tint=(i,f)=>`background:${hexA(colr(i),.12)}${f?';border-left:3px solid '+colr(i):''}`,tdn=(i,f,v,c,x)=>`<td class="n ${c||''}" style="${tint(i,f)}${x||''}">${v}</td>`;
+const ALLM=met==='all',gcols=cs.map(c=>c.n).concat(['TOTAL']),nc=B.hasLY?7:5;
+const cell=(t,s,l,i)=>{const a=t>0?s/t:null,g=B.hasLY&&l>0?(s-l)/l:null,pend=Math.max(0,t-s);return met==='ach'?tdn(i,1,pc(a),a==null?'':a>=t1/100?'sa':a>=t2/100?'so':'sb'):met==='s'?tdn(i,1,s?fmt(s):'-'):met==='t'?tdn(i,1,t?fmt(t):'-'):met==='pend'?tdn(i,1,t?fmt(pend):'-'):met==='pd'?tdn(i,1,t?pdt(pd(pend)):'-','',';font-weight:700'):tdn(i,1,gp(g),gc(g))};
+const tri=(t,s,l,i)=>{const a=t>0?s/t:null,g=B.hasLY&&l>0?(s-l)/l:null,pend=Math.max(0,t-s);return tdn(i,1,t?fmt(t):'-')+tdn(i,0,s?fmt(s):'-')+tdn(i,0,pc(a),a==null?'':a>=t1/100?'sa':a>=t2/100?'so':'sb')+tdn(i,0,t?fmt(pend):'-')+tdn(i,0,t?pdt(pd(pend)):'-','',';font-weight:700')+(B.hasLY?tdn(i,0,l?fmt(l):'-')+tdn(i,0,gp(g),gc(g)):'')};
+const rs=B.people.filter(p=>!spF||p.c===spF).map(p=>({p,cells:cs.map(c=>[((B.T[p.c]||{})[c.n]||0)*B.months,(B.S[p.c]||{})[c.n]||0,(B.L[p.c]||{})[c.n]||0])})).filter(r=>r.cells.some(x=>x[0]||x[1]||x[2]));
+const sm=a=>a.reduce((z,x)=>[z[0]+x[0],z[1]+x[1],z[2]+x[2]],[0,0,0]),fn=ALLM?tri:cell,sp0='<th rowspan="2" style="position:static;background:#1f4e78;color:#fff;text-align:center">Salesperson</th>';
+if(ALLM)th.innerHTML='<tr>'+sp0+gcols.map((n,i)=>hd(i,esc(n),`colspan="${nc}"`)).join('')+'</tr><tr>'+gcols.map((n,i)=>['Target','Sales','Ach %','Pending','Per day'].concat(B.hasLY?['Last year','Growth %']:[]).map(x=>hd(i,x)).join('')).join('')+'</tr>';
+else th.innerHTML='<tr><th style="position:static;background:#1f4e78;color:#fff;text-align:center">Salesperson</th>'+gcols.map((n,i)=>hd(i,esc(n))).join('')+'</tr>';
+tb.innerHTML=rs.map(r=>`<tr><td style="white-space:nowrap">${esc(r.p.n)} <small style="color:var(--mu)">${esc(r.p.c)}</small></td>${r.cells.map((x,i)=>fn(...x,i)).join('')}${fn(...sm(r.cells),cs.length)}</tr>`).join('')+`<tr style="font-weight:700;background:var(--hd)"><td>TOTAL</td>${cs.map((c,i)=>fn(...sm(rs.map(r=>r.cells[i])),i)).join('')}${fn(...sm(rs.map(r=>sm(r.cells))),cs.length)}</tr>`;
+T0=tot(personRows(B,ks,t1,t2,spF))}
+$('w_kp').innerHTML=[['Target',fmt(T0.t)],['Sales',fmt(T0.s)],['Achievement',pc(T0.a)],['Balance to target',fmt(Math.max(0,T0.t-T0.s))],['Last year',B.hasLY?fmt(T0.l):'-'],['Growth / degrowth',gp(T0.g)],['Working days left',B.wd],['Required per day',pdt(pd(Math.max(0,T0.t-T0.s)))]].map(([l,v])=>`<div class="k"><span>${l}</span><div>${v}</div></div>`).join('');drawCharts(B,sec,spF,t1,t2);letterInfo()}
+async function up1(f){const {a,h}=await rows(f,r=>r.includes('code')&&r.includes('name')),H=a[h].map(clean),cats=[];let pend=[];
+H.forEach((x,i)=>{if(i<2||!x)return;if(/^total\d*$/i.test(x)||/^oral total$/i.test(x)||/^all$/i.test(x)){if(SECN[x.toUpperCase()]){pend.forEach(c=>c.sec=SECN[x.toUpperCase()]);pend=[]}return}const c={n:x,i,sec:'Other targets'};cats.push(c);pend.push(c)});
+const people=a.slice(h+1).filter(r=>clean(r[0])&&!/^total$/i.test(clean(r[1]))).map(r=>{const v={};cats.forEach(c=>v[c.n]=num(r[c.i]));return{c:clean(r[0]),n:clean(r[1]),v}});TG={cats,people};return people.length+' salespeople, '+cats.length+' categories'}
+const hnd=(id,sid,fn)=>$(id).onchange=async e=>{const f=e.target.files[0];if(!f)return;$(sid).textContent='Reading…';try{$(sid).textContent=await fn(f);classify();fill();run();msg('')}catch(x){$(sid).textContent='Error: '+x}e.target.value=''};
+hnd('w_f1','w_s1',up1);
+hnd('w_f2','w_s2',async f=>{CY=await loadSales(f);const p=period();return CY.length+' lines · period '+(p?p.s+' to '+p.e:'-')});
+hnd('w_f3','w_s3',async f=>{LYF=await loadSales(f);const m=LYF.reduce((x,r)=>r.e>x?r.e:x,''),n=LYF.reduce((x,r)=>r.s<x?r.s:x,'9');return LYF.length+' lines · '+n+' to '+m});
+['w_per','w_view','w_met','w_sec','w_sp','w_t1','w_t2','w_from','w_hol'].forEach(i=>$(i).addEventListener('change',run));
+
+let CH={};const CPAL=['#1f4e78','#7b3f98','#1b7f5c','#b45309','#9d174d','#0e7490','#4d7c0f','#a16207','#6d28d9','#be123c'];
+function mk(id,cfg){const c=$(id);if(CH[id]){CH[id].destroy();delete CH[id]}if(typeof Chart==='undefined'||!c)return;Chart.defaults.color=getComputedStyle(document.body).color;Chart.defaults.borderColor='rgba(128,128,128,.25)';cfg.options=Object.assign({responsive:true,maintainAspectRatio:false},cfg.options||{});CH[id]=new Chart(c,cfg)}
+function drawCharts(B,sec,spF,t1,t2){$('w_chmsg').textContent=typeof Chart==='undefined'?'Charts need an internet connection to load the chart library.':'';if(typeof Chart==='undefined')return;
+const ks=catKs(B,sec),PL=B.people.filter(p=>!spF||p.c===spF),per=B.P.s+' to '+B.P.e;let lab,T,S,L;
+if(spF){const cs=B.cats.filter(c=>(!sec||c.sec===sec)&&(((B.T[spF]||{})[c.n]||0)||((B.S[spF]||{})[c.n]||0)||((B.L[spF]||{})[c.n]||0)));lab=cs.map(c=>c.n);T=cs.map(c=>((B.T[spF]||{})[c.n]||0)*B.months);S=cs.map(c=>(B.S[spF]||{})[c.n]||0);L=cs.map(c=>(B.L[spF]||{})[c.n]||0)}
+else{const rs=personRows(B,ks,t1,t2,'');lab=rs.map(r=>r.n);T=rs.map(r=>r.t);S=rs.map(r=>r.s);L=rs.map(r=>r.l)}
+const who=spF?'by category':'by salesperson';$('w_t1c').textContent='Target vs sales '+who+' ('+per+')';
+const ds=[{label:'Target',data:T,backgroundColor:'#94a3b8'},{label:'Sales',data:S,backgroundColor:'#1b7f5c'}];if(B.hasLY)ds.push({label:'Last year',data:L,backgroundColor:'#b45309'});
+mk('c_a',{type:'bar',data:{labels:lab,datasets:ds},options:{scales:{x:{ticks:{maxRotation:60,minRotation:30}},y:{beginAtZero:true,title:{display:true,text:'Cartons'}}}}});
+const cats=B.cats.filter(c=>(!sec||c.sec===sec)).map(c=>{const t=PL.reduce((a,p)=>a+((B.T[p.c]||{})[c.n]||0),0)*B.months,s=PL.reduce((a,p)=>a+(((B.S[p.c]||{})[c.n])||0),0);return{n:c.n,a:t>0?s/t*100:null}}).filter(x=>x.a!=null);
+$('c_bw').style.height=Math.max(340,cats.length*26)+'px';
+mk('c_b',{type:'bar',data:{labels:cats.map(x=>x.n),datasets:[{label:'Achievement %',data:cats.map(x=>+x.a.toFixed(1)),backgroundColor:cats.map(x=>x.a>=t1?'#2e7d32':x.a>=t2?'#d9a000':'#c62828')}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,title:{display:true,text:'% of target ('+t1+'% = achieved)'}}}}});
+let mixL,mixV;if(sec){const m=B.cats.filter(c=>c.sec===sec).map(c=>({n:c.n,v:PL.reduce((a,p)=>a+(((B.S[p.c]||{})[c.n])||0),0)})).filter(x=>x.v>0);mixL=m.map(x=>x.n);mixV=m.map(x=>x.v);$('w_t3c').textContent='Sales mix – '+sec}
+else{const secs=[...new Set(B.cats.map(c=>c.sec))].map(sn=>({n:sn,v:B.cats.filter(c=>c.sec===sn).reduce((a,c)=>a+PL.reduce((z,p)=>z+(((B.S[p.c]||{})[c.n])||0),0),0)})).filter(x=>x.v>0);mixL=secs.map(x=>x.n);mixV=secs.map(x=>x.v);$('w_t3c').textContent='Sales mix by section'}
+mk('c_c',{type:'doughnut',data:{labels:mixL,datasets:[{data:mixV.map(v=>Math.round(v*100)/100),backgroundColor:mixL.map((x,i)=>CPAL[i%CPAL.length])}]},options:{plugins:{legend:{position:'right'}}}});
+$('w_t4c').textContent='Required per day '+who+' ('+B.wd+' working days left)';
+mk('c_d',{type:'bar',data:{labels:lab,datasets:[{label:'Required per day (cartons)',data:T.map((t,i)=>B.wd>0?Math.round(Math.max(0,t-S[i])/B.wd*100)/100:0),backgroundColor:'#7b3f98'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxRotation:60,minRotation:30}},y:{beginAtZero:true,title:{display:true,text:'Cartons per working day'}}}}})}
+const MSW=['Januari','Februari','Machi','Aprili','Mei','Juni','Julai','Agosti','Septemba','Oktoba','Novemba','Desemba'],MEN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const nf=v=>(Math.round(v*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
+const dstr=(iso,lang)=>{const [y,m,d]=iso.split('-').map(Number);return d+' '+(lang==='sw'?MSW:MEN)[m-1]+' '+y};
+function letterData(){const B=OUT;if(!B)return[];const spF=$('w_sp').value,all=B.cats.map(c=>c.n);
+return B.people.filter(p=>!/^(CASH|CREDIT|\?)$/i.test(p.c)&&(!spF||p.c===spF)).map(p=>{const t=sumK(B.T,p.c,all)*B.months,s=sumK(B.S,p.c,all),l=sumK(B.L,p.c,all);if(!t&&!s)return null;
+const secs=[...new Set(B.cats.map(c=>c.sec))].filter(x=>x!=='Other').map(sn=>{const ks=B.cats.filter(c=>c.sec===sn).map(c=>c.n),tt=sumK(B.T,p.c,ks)*B.months,ss=sumK(B.S,p.c,ks);return{n:sn,t:tt,s:ss,bal:Math.max(0,tt-ss)}}).filter(x=>x.t||x.s);
+const pend=Math.max(0,t-s);return{c:p.c,n:p.n.toUpperCase(),t,s,l,ach:t>0?s/t:null,pend,gr:B.hasLY&&l>0?(s-l)/l:null,secs,wd:B.wd,pd:B.wd>0?pend/B.wd:null}}).filter(Boolean)}
+function letterText(lang,P){const B=OUT,sw=lang==='sw',t1=(+$('w_t1').value||100)/100,t2=(+$('w_t2').value||80)/100,ld=$('w_ld').value||new Date().toISOString().slice(0,10),co=clean($('w_cp').value),sg=clean($('w_sg').value),[Y,Mo]=B.P.e.split('-').map(Number),mon=(sw?MSW:MEN)[Mo-1],asOf=dstr(B.P.e,lang),ach=P.ach==null?0:P.ach;
+const pct=v=>(Math.round(v*1000)/10)+'%',gtxt=P.gr==null?(sw?'takwimu za mwaka jana hazipatikani':'last year figures are not available'):P.gr>=0?(sw?'ongezeko la '+pct(P.gr)+' ikilinganishwa na mwaka jana':'growth of '+pct(P.gr)+' compared with last year'):(sw?'upungufu wa '+pct(-P.gr)+' ikilinganishwa na mwaka jana':'a decrease of '+pct(-P.gr)+' compared with last year');
+const bl=sw?[['Lengo lako la mwezi','katoni '+nf(P.t)],['Mauzo uliyofikia hadi sasa','katoni '+nf(P.s)+' ('+pct(ach)+' ya lengo)'],['Mauzo ya kipindi kama hiki mwaka jana',B.hasLY?'katoni '+nf(P.l)+' ('+gtxt+')':gtxt],['Lengo lililobaki','katoni '+nf(P.pend)],['Siku za kazi zilizobaki (bila Jumapili)','siku '+P.wd],['Mauzo yanayohitajika kila siku ya kazi',P.pd==null?'-':'katoni '+nf(P.pd)]]
+:[['Your target for the month',nf(P.t)+' cartons'],['Sales achieved so far',nf(P.s)+' cartons ('+pct(ach)+' of target)'],['Sales in the same period last year',B.hasLY?nf(P.l)+' cartons ('+gtxt+')':gtxt],['Remaining target',nf(P.pend)+' cartons'],['Working days left (Sundays excluded)',P.wd+' days'],['Sales needed on each working day',P.pd==null?'-':nf(P.pd)+' cartons']];
+const done=ach>=t1,near=ach>=t2;
+const status=sw?(done?'Hongera sana! Umefikia lengo lako la mwezi huu. Tunakuomba uendelee na kasi hii nzuri ili kuongeza mauzo zaidi hadi mwisho wa mwezi.':near?'Umefanya vizuri na uko karibu kufikia lengo lako. Tunakuomba uongeze juhudi kidogo katika siku zilizobaki ili ulifikie kabla ya mwisho wa mwezi.':'Bado una nafasi nzuri ya kuboresha matokeo yako. Tunakuomba uongeze juhudi katika siku zilizobaki ili kukaribia lengo lako.')
+:(done?'Congratulations! You have reached your target for this month. Please keep up this good pace to sell even more until the end of the month.':near?'You are doing well and you are close to your target. Please add a little more effort in the remaining days so that you reach it before the end of the month.':'You still have a good chance to improve your results. Please increase your effort in the remaining days to get closer to your target.');
+const mid=P.pend>0?(P.wd>0?(sw?'Ili kufikia lengo, tunakushauri ulenge mauzo ya wastani wa katoni '+nf(P.pd)+' kila siku ya kazi katika siku '+P.wd+' zilizobaki.':'To reach the target, we advise you to aim at average sales of '+nf(P.pd)+' cartons on each working day during the remaining '+P.wd+' working days.'):(sw?'Siku za kazi za mwezi huu zimekwisha. Tunakuomba tuzungumze kuhusu hatua zinazofuata.':'The working days of this month are over. Please let us talk about the next steps.')):'';
+return{lang,co,date:(sw?'Dodoma, ':'Dodoma, ')+dstr(ld,lang),to:(sw?'Kwa: ':'To: ')+P.n+' ('+P.c+')',subject:sw?'TAARIFA YA MAENDELEO YA MAUZO NA LENGO LA MWEZI '+mon.toUpperCase()+' '+Y:'SALES PROGRESS AND TARGET UPDATE - '+mon.toUpperCase()+' '+Y,
+greet:sw?'Mpendwa '+P.n+',':'Dear '+P.n+',',
+intro:sw?'Tunatumaini u mzima wa afya. Tunakushukuru kwa juhudi na bidii yako katika kazi ya mauzo kwa kampuni yetu. Kupitia barua hii tunakujulisha maendeleo ya mauzo yako hadi tarehe '+asOf+' (kipindi cha '+dstr(B.P.s,lang)+' hadi '+dstr(B.P.e,lang)+').':'We hope this letter finds you well. Thank you for your effort and hard work in selling for our company. Through this letter we share your sales progress up to '+asOf+' (period '+dstr(B.P.s,lang)+' to '+dstr(B.P.e,lang)+').',
+bullets:bl,status,mid,th:sw?['Kundi la bidhaa','Lengo','Mauzo','%','Kilichobaki','Kwa siku']:['Product group','Target','Sales','%','Remaining','Per day'],
+rows:P.secs.map(x=>[x.n,nf(x.t),nf(x.s),x.t>0?pct(x.s/x.t):'-',nf(x.bal),B.wd>0&&x.bal>0?nf(x.bal/B.wd):'-']),
+close:sw?'Tunaamini kwa ushirikiano na bidii yako utafikia lengo lako. Ikiwa unahitaji msaada wowote, kama vile bidhaa, usafiri au ushauri, tafadhali wasiliana nasi wakati wowote. Asante sana kwa ushirikiano wako.':'We believe that with your cooperation and hard work you will reach your target. If you need any support, such as stock, transport or advice, please contact us at any time. Thank you very much for your cooperation.',
+regards:sw?'Wako mwaminifu,':'Yours sincerely,',sign:sg}}
+function drawLetter(doc,L){const W=210,mx=20,w=W-2*mx;let y=18;const para=(t,gap)=>{const ls=doc.splitTextToSize(t,w);doc.text(ls,mx,y);y+=ls.length*5+(gap==null?3:gap)};
+doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(31,78,120);doc.text(L.co,W/2,y,{align:'center'});y+=5;doc.setDrawColor(31,78,120);doc.setLineWidth(.6);doc.line(mx,y,W-mx,y);y+=8;
+doc.setTextColor(0);doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.text(L.date,W-mx,y,{align:'right'});y+=7;doc.text(L.to,mx,y);y+=8;
+doc.setFont('helvetica','bold');para(L.subject,4);doc.setFont('helvetica','normal');para(L.greet,2);para(L.intro,3);
+L.bullets.forEach(b=>{const ls=doc.splitTextToSize(b[0]+': '+b[1],w-8);doc.text('-',mx+2,y);doc.text(ls,mx+7,y);y+=ls.length*5+1});y+=2;
+doc.setFont('helvetica','bold');para(L.status,2);doc.setFont('helvetica','normal');if(L.mid)para(L.mid,3);
+if(L.rows.length){const cw=[52,24,24,18,26,26];let x=mx;doc.setFillColor(31,78,120);doc.rect(mx,y-4,w,6.5,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(9);L.th.forEach((h,i)=>{doc.text(h,i?x+cw[i]-1.5:x+1.5,y,{align:i?'right':'left'});x+=cw[i]});y+=6.5;doc.setTextColor(0);doc.setFont('helvetica','normal');
+L.rows.forEach(r=>{x=mx;r.forEach((v,i)=>{doc.text(String(v),i?x+cw[i]-1.5:x+1.5,y,{align:i?'right':'left'});x+=cw[i]});doc.setDrawColor(200);doc.line(mx,y+1.8,W-mx,y+1.8);y+=6.2});y+=3;doc.setFontSize(10.5)}
+para(L.close,4);doc.text(L.regards,mx,y);y+=16;doc.setFont('helvetica','bold');doc.text(L.sign,mx,y);y+=5;doc.setFont('helvetica','normal');doc.text(L.co,mx,y)}
+const jsp=()=>{const J=window.jspdf&&window.jspdf.jsPDF;if(!J)throw 'The PDF library could not load (internet needed)';return J};
+function buildDoc(P){const J=jsp(),doc=new J({unit:'mm',format:'a4'});drawLetter(doc,letterText('sw',P));doc.addPage();drawLetter(doc,letterText('en',P));return doc}
+const fname=P=>(P.c+'_'+P.n).replace(/[^A-Za-z0-9]+/g,'_').replace(/_+$/,'');
+function letterInfo(){const ds=OUT?letterData():[];$('w_ln').textContent=ds.length?ds.length+' letter'+(ds.length>1?'s':'')+' ready (Swahili page + English page for each salesperson)':'Upload the target and sales files first.';
+const f=ds[0];$('w_pv').textContent=f?['SWAHILI','ENGLISH'].map((x,i)=>{const L=letterText(i?'en':'sw',f);return '=== '+x+' ===\n'+[L.co,L.date,L.to,L.subject,'',L.greet,L.intro,'',...L.bullets.map(b=>'- '+b[0]+': '+b[1]),'',L.status,L.mid,'',L.th.join(' | '),...L.rows.map(r=>r.join(' | ')),'',L.close,'',L.regards,L.sign].join('\n')}).join('\n\n'):''}
+$('w_l1').onclick=()=>{const ds=letterData();if(!ds.length){msg('No letters yet. Upload the target and sales files first.');return}
+try{const J=jsp(),doc=new J({unit:'mm',format:'a4'});ds.forEach((P,i)=>{if(i)doc.addPage();drawLetter(doc,letterText('sw',P));doc.addPage();drawLetter(doc,letterText('en',P))});
+const data=new Uint8Array(doc.output('arraybuffer'));__dlUse().then(dl=>{if(!dl)return;dl.save({filename:'Sales_Letters_'+OUT.P.e+'.pdf',data}).catch(()=>{})})}catch(e){msg('Could not create the letters: '+e)}};
+$('w_l2').onclick=async()=>{const ds=letterData();if(!ds.length){msg('No letters yet. Upload the target and sales files first.');return}
+try{if(typeof JSZip==='undefined')throw 'The ZIP library could not load (internet needed)';const z=new JSZip();ds.forEach(P=>z.file(fname(P)+'.pdf',buildDoc(P).output('arraybuffer')));const data=await z.generateAsync({type:'uint8array'});
+__dlUse().then(dl=>{if(!dl)return;dl.save({filename:'Sales_Letters_Separate_'+OUT.P.e+'.zip',data}).catch(()=>{})})}catch(e){msg('Could not create the letters: '+e)}};
+['w_ld','w_sg','w_cp'].forEach(i=>$(i).addEventListener('change',letterInfo));$('w_ld').value=new Date().toISOString().slice(0,10);
+$('w_xf').onclick=()=>{if(!$('w_tb').children.length){msg('Nothing to export yet. Upload the target and sales files first.');return}
+const ws=XLSX.utils.table_to_sheet($('w_tab'),{raw:false}),hr=$('w_th').rows.length,HD={fill:{fgColor:{rgb:'1F4E78'}},font:{bold:true,color:{rgb:'FFFFFF'}},alignment:{horizontal:'center',vertical:'center',wrapText:true}},rg=XLSX.utils.decode_range(ws['!ref']);
+for(let r=0;r<hr;r++)for(let c=rg.s.c;c<=rg.e.c;c++){const a=XLSX.utils.encode_cell({r,c});if(ws[a])ws[a].s=HD}
+ws['!cols']=Array.from({length:rg.e.c+1},(x,i)=>({wch:i===0?(typeof ws[XLSX.utils.encode_cell({r:hr,c:0})]!=='undefined'?30:14):11}));
+const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Filtered');const data=XLSX.write(wb,{type:'array',bookType:'xlsx'}),P=period()||{e:''};
+__dlUse().then(dl=>{if(!dl)return;dl.save({filename:'Sales_Target_Filtered_'+$('w_view').value+'_'+P.e+'.xlsx',data:new Uint8Array(data)}).catch(()=>{})})};
+$('w_x').onclick=()=>{const B=OUT;if(!B){msg('Upload the target and sales files first.');return}const t1=+$('w_t1').value||100,t2=+$('w_t2').value||80,wb=XLSX.utils.book_new(),HD={fill:{fgColor:{rgb:'1F4E78'}},font:{bold:true,color:{rgb:'FFFFFF'}},alignment:{horizontal:'center',vertical:'center',wrapText:true}};
+const FILL=a=>a==null?null:{fill:{fgColor:{rgb:a>=t1/100?'C6EFCE':a>=t2/100?'FFEB9C':'FFC7CE'}}},GF=g=>g==null?null:{fill:{fgColor:{rgb:g>=0?'C6EFCE':'FFC7CE'}}};
+const sheet=(name,aoa,hdr,w,fmts)=>{const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=w.map(x=>({wch:x}));aoa.forEach((r,i)=>r.forEach((v,j)=>{const a=XLSX.utils.encode_cell({r:i,c:j});if(!ws[a])return;if(i===hdr)ws[a].s=HD;else if(i>hdr){const f=fmts&&fmts(i,j,v);if(f){if(f.z)ws[a].z=f.z;if(f.s)ws[a].s=f.s}}}));XLSX.utils.book_append_sheet(wb,ws,name);return ws};
+const title='DODOMA BRANCH – SALES TARGET ACHIEVEMENT ('+B.P.s+' to '+B.P.e+')',all=B.cats.map(c=>c.n),r2=v=>Math.round(v*100)/100;
+const pr=personRows(B,all,t1,t2,''),P=['Rank','Code','Salesperson','Target','Sales','Achievement %','Balance to target','Pace %','Last year','Growth / degrowth %','Growth or degrowth','Status','Working days left','Required per day'];
+const tr=(rs)=>{const t=rs.reduce((a,r)=>a+r.t,0),s=rs.reduce((a,r)=>a+r.s,0),l=rs.reduce((a,r)=>a+r.l,0);return{t,s,l,a:t>0?s/t:null,g:B.hasLY&&l>0?(s-l)/l:null,pace:t>0&&B.frac?s/(t*B.frac):null}};
+const T=tr(pr),prow=(r,b)=>[b?'':r.rk,b?'':r.c,b?'TOTAL':r.n,r2(r.t),r2(r.s),r.a==null?'':r.a,r2(Math.max(0,r.t-r.s)),r.pace==null?'':r.pace,B.hasLY?r2(r.l):'',r.g==null?'':r.g,r.g==null?'':r.g>=0?'Growth':'Degrowth',r.st||stat(r.a,t1,t2),B.wd,B.wd>0?r2(Math.max(0,r.t-r.s)/B.wd):''];
+sheet('Salesperson',[[title],[],P,...pr.map(r=>prow(r)),prow(T,1)],2,[6,12,30,10,10,13,14,9,10,14,12,12,12,14],(i,j,v)=>j===5||j===7?{z:'0.0%',s:j===5?FILL(v===''?null:v):null}:j===9?{z:'+0.0%;-0.0%',s:GF(v===''?null:v)}:(j>=3&&j<=8)||j===13?{z:'#,##0.##'}:null);
+const crows=[];[...new Set(B.cats.map(c=>c.sec))].forEach(sn=>{const items=B.cats.filter(c=>c.sec===sn).map(c=>({n:c.n,t:B.people.reduce((a,p)=>a+((B.T[p.c]||{})[c.n]||0),0)*B.months,s:B.people.reduce((a,p)=>a+(((B.S[p.c]||{})[c.n])||0),0),l:B.people.reduce((a,p)=>a+(((B.L[p.c]||{})[c.n])||0),0)})).filter(x=>x.t||x.s||x.l);if(!items.length)return;
+const f=(x,lab)=>{const a=x.t>0?x.s/x.t:null,g=B.hasLY&&x.l>0?(x.s-x.l)/x.l:null;return[sn,lab,r2(x.t),r2(x.s),a==null?'':a,r2(Math.max(0,x.t-x.s)),B.hasLY?r2(x.l):'',g==null?'':g,g==null?'':g>=0?'Growth':'Degrowth',stat(a,t1,t2),B.wd,B.wd>0?r2(Math.max(0,x.t-x.s)/B.wd):'']};
+items.forEach(x=>crows.push(f(x,x.n)));crows.push(f({t:items.reduce((a,x)=>a+x.t,0),s:items.reduce((a,x)=>a+x.s,0),l:items.reduce((a,x)=>a+x.l,0)},'TOTAL '+sn.toUpperCase()))});
+sheet('Category',[[title],[],['Section','Category','Target','Sales','Achievement %','Balance to target','Last year','Growth / degrowth %','Growth or degrowth','Status','Working days left','Required per day'],...crows],2,[18,22,10,10,13,14,10,14,12,12,12,14],(i,j,v)=>j===4?{z:'0.0%',s:FILL(v===''?null:v)}:j===7?{z:'+0.0%;-0.0%',s:GF(v===''?null:v)}:(j>=2&&j<=6)||j===11?{z:'#,##0.##'}:null);
+const cs=B.cats.filter(c=>B.people.some(p=>((B.T[p.c]||{})[c.n]||0)||((B.S[p.c]||{})[c.n]||0)||((B.L[p.c]||{})[c.n]||0))),ppl=B.people.filter(p=>cs.some(c=>((B.T[p.c]||{})[c.n]||0)||((B.S[p.c]||{})[c.n]||0)||((B.L[p.c]||{})[c.n]||0)));
+const mat=(name,f,kind)=>{const ws=[[title+' – '+name],[],['Salesperson','Code',...cs.map(c=>c.n),'TOTAL'],...ppl.map(p=>[p.n,p.c,...cs.map(c=>f(p.c,[c.n])),f(p.c,cs.map(c=>c.n))]),['TOTAL','',...cs.map(c=>f(null,[c.n])),f(null,cs.map(c=>c.n))]];
+sheet(name,ws,2,[28,11,...cs.map(()=>12),12],(i,j,v)=>j<2?null:kind==='ach'?{z:'0.0%',s:FILL(v===''?null:v)}:kind==='g'?{z:'+0.0%;-0.0%',s:GF(v===''?null:v)}:{z:'#,##0.##'})};
+const S_=(p,ks)=>(p?[p]:B.people.map(x=>x.c)).reduce((a,c)=>a+sumK(B.S,c,ks),0),T_=(p,ks)=>(p?[p]:B.people.map(x=>x.c)).reduce((a,c)=>a+sumK(B.T,c,ks),0)*B.months,L_=(p,ks)=>(p?[p]:B.people.map(x=>x.c)).reduce((a,c)=>a+sumK(B.L,c,ks),0);
+{const nc=B.hasLY?7:5,names=[...cs.map(c=>c.n),'TOTAL'],f3=(p,ks)=>{const t=T_(p,ks),s=S_(p,ks),l=L_(p,ks);return[r2(t),r2(s),t>0?s/t:'',r2(Math.max(0,t-s)),B.wd>0?r2(Math.max(0,t-s)/B.wd):'',...(B.hasLY?[r2(l),l>0?(s-l)/l:'']:[])]};
+const h1=['Salesperson','Code',...names.flatMap(n=>[n,...Array(nc-1).fill('')])],h2=['','',...names.flatMap(()=>['Target','Sales','Ach %','Pending','Per day',...(B.hasLY?['Last year','Growth %']:[])])];
+const body=[...ppl.map(p=>[p.n,p.c,...cs.flatMap(c=>f3(p.c,[c.n])),...f3(p.c,cs.map(c=>c.n))]),['TOTAL','',...cs.flatMap(c=>f3(null,[c.n])),...f3(null,cs.map(c=>c.n))]];
+const wsT=sheet('Target-Sales-Achievement',[[title+' – Target, Sales and Achievement % for every category'],[],h1,h2,...body],2,[28,11,...names.flatMap(()=>Array(nc).fill(11))],(i,j,v)=>{if(i<4||j<2)return null;const k=(j-2)%nc;return k===2?{z:'0.0%',s:FILL(v===''?null:v)}:(B.hasLY&&k===nc-1)?{z:'+0.0%;-0.0%',s:GF(v===''?null:v)}:{z:'#,##0.##'}});
+wsT['!merges']=names.map((n,i)=>({s:{r:2,c:2+i*nc},e:{r:2,c:2+i*nc+nc-1}}));const PX=['1F4E78','7B3F98','1B7F5C','B45309','9D174D','0E7490','4D7C0F','A16207','6D28D9','BE123C'];
+h1.forEach((v,j)=>{if(j<2)return;const gi=Math.floor((j-2)/nc),st={fill:{fgColor:{rgb:gi>=names.length-1?'374151':PX[gi%PX.length]}},font:{bold:true,color:{rgb:'FFFFFF'}},alignment:{horizontal:'center',vertical:'center',wrapText:true}};[2,3].forEach(r=>{const a=XLSX.utils.encode_cell({r,c:j});if(wsT[a])wsT[a].s=st})});
+h2.forEach((v,j)=>{if(j<2){const a=XLSX.utils.encode_cell({r:3,c:j});if(wsT[a])wsT[a].s=HD}})}
+mat('Achievement % matrix',(p,k)=>{const t=T_(p,k);return t>0?S_(p,k)/t:''},'ach');mat('Sales matrix',(p,k)=>r2(S_(p,k)),'n');mat('Target matrix',(p,k)=>r2(T_(p,k)),'n');if(B.hasLY)mat('Growth matrix',(p,k)=>{const l=L_(p,k);return l>0?(S_(p,k)-l)/l:''},'g');
+mat('Pending target matrix',(p,k)=>r2(Math.max(0,T_(p,k)-S_(p,k))),'n');mat('Required per day matrix',(p,k)=>B.wd>0?r2(Math.max(0,T_(p,k)-S_(p,k))/B.wd):'','n');
+sheet('Notes',[['HOW THIS REPORT IS CALCULATED'],[],['Target','Monthly target per salesperson and category from the target file'+(B.months>1?' × '+B.months+' months':'')+'.'],['Sales','Net sold quantity (cartons) from the sales file, '+B.P.s+' to '+B.P.e+'. CASH and CREDIT sales are shown against the CASH and CREDIT rows.'],['Achievement %','Sales ÷ Target. Green ≥ '+t1+'%, yellow ≥ '+t2+'%, red below.'],['Pace %','Sales ÷ (Target × days gone ÷ days in month).'],['Growth / degrowth','(Sales − Last year) ÷ Last year, same period last year.'],['Other (no target)','Sales of items that have no target column.'],['Pending target','Target − Sales (never below zero).'],['Working days left',B.wd+' working days from '+B.wf+' to '+B.mEnd+'; Sundays'+(B.hol?' and the holidays you typed':'')+' are not counted.'],['Required per day','Pending target ÷ working days left = quantity to sell every working day to finish the month on target.']],0,[22,110]);
+const data=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+__dlUse().then(dl=>{if(!dl)return;dl.save({filename:'Sales_Target_Achievement_'+B.P.e+'.xlsx',data:new Uint8Array(data)}).catch(()=>{})})};
+fill();run();window.__acRun=run;
+})();
+</script>
+<script>(function(){
+const $=id=>document.getElementById(id);
+const clean=v=>String(v==null?'':v).replace(/\s+/g,' ').trim(),num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?0:n};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=v=>(Math.round(v*100)/100).toLocaleString('en-US',{maximumFractionDigits:2}),pcs=p=>(Math.round(p*10000)/100)+'%';
+const msg=t=>{const m=$('s_msg');m.textContent=t;m.style.display=t?'block':'none'};
+const KEY='sch_v1';let D={sheets:[],title:'',entries:[]},OUT=null;try{const t=localStorage.getItem(KEY);if(t)D=Object.assign(D,JSON.parse(t))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){msg('Could not keep the data in the browser.')}};
+const TOK={'ALL PJ FG CODES':/PET(ROLEUM)? ?JELLY|\bPJ\b|VASELINE/,'ALL GLYCERINE FG CODES':/GLYCERINE/,'ALL CREAMS | LOTIONS':/CREAM|LOTION/,'ALL HAIR EXTENSION':/EXTENSION|BRAID|WEAVE/,'ALL IMPORTED PRODUCTS':/IMPORTED|LUXURY/};
+const fgn=s=>{const m=String(s).match(/FG[ \/]?(\d+)/i);return m?'FG/'+m[1]:''};
+function ppc(d){d=String(d).toUpperCase();let m=d.match(/X\s*(\d+)\s*(?:PCS|PC|PIECES)/);if(m)return +m[1];m=d.match(/X\s*(\d+)\s*DZ/);if(m)return +m[1]*12;return 0}
+async function loadScheme(file){const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),sheets=[];
+wb.SheetNames.forEach(n=>{const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''}),h=a.findIndex(r=>r.some(c=>/^fg code$/i.test(clean(c))));if(h<0)return;const gs=[];
+a.slice(h+1).forEach(r=>{const code=clean(r[0]),prod=clean(r[1]);if(!code)return;const key=code+'|'+prod;let g=gs.find(x=>x.key===key);
+if(!g){const up=code.toUpperCase();g={key,code,prod,codes:/^ALL /.test(up)?null:[...code.matchAll(/FG[ \/]?\d+/gi)].map(x=>fgn(x[0])),tok:/^ALL /.test(up)?up:null,slabs:[],offer:'',region:/DAR ES SAL/i.test(prod)?'dsm':/REST OTHER/i.test(prod)?'rest':''};gs.push(g)}
+const q=num(r[2]),pct=num(r[4]);if(q&&clean(r[3]))g.slabs.push({q,u:/pc/i.test(r[3])?'pcs':'ctn',p:pct});if(clean(r[5]))g.offer=clean(r[5])});
+gs.forEach(g=>g.slabs.sort((x,y)=>x.q-y.q));sheets.push({name:n,title:clean(a[0][0]),groups:gs})});
+if(!sheets.length)throw 'No scheme table (FG Code, Product, Slab Quantity, Scheme %) found';D.sheets=sheets;D.title=sheets[0].title;save();return sheets.map(s=>s.name+' ('+s.groups.length+' schemes)').join(', ')}
+async function loadSales(file){const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});for(const n of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''}),h=a.findIndex(r=>r.some(c=>/^item no\.?$/i.test(clean(c))));if(h<0)continue;
+const H=a[h].map(c=>clean(c).toLowerCase()),ix=k=>H.indexOf(k),lines=[];let veh='';
+a.slice(h+1).forEach(r=>{const no=clean(r[ix('item no.')]);if(!no)return;const q=num(r[ix('sold quantity')]);const v=veh||clean(r[ix('location code')]);if(!veh)veh=v;if(!q)return;lines.push({no:fgn(no)||no,d:clean(r[ix('description')]),q,u:/pc/i.test(r[ix('sales unit of measure')])?'pcs':'ctn',v:num(r[ix('line amount')])})});
+if(ix('sold quantity')<0)continue;const dm=file.name.match(/(\d{4}-\d\d-\d\d)/);return{veh:veh||'',lines,date:dm?dm[1]:''}}throw 'No loading sheet (Item No., Sold Quantity, Line Amount) found in '+file.name}
+const types=()=>D.sheets.map(s=>s.name);
+const label=n=>/whole|route/i.test(n)?n+' (Route)':n;
+function fillDefs(){const v=$('s_def').value;$('s_def').innerHTML=D.sheets.map(s=>`<option value="${esc(s.name)}">${esc(label(s.name))}</option>`).join('');if(v)$('s_def').value=v}
+function entriesUI(){const T=types();$('s_eb').innerHTML=D.entries.map((e,i)=>`<tr><td>${esc(e.date)}</td><td>${esc(e.veh)}</td><td><input data-i="${i}" data-f="name" value="${esc(e.name)}" style="min-width:160px"></td><td><select data-i="${i}" data-f="type">${T.map(t=>`<option value="${esc(t)}"${e.type===t?' selected':''}>${esc(label(t))}</option>`).join('')}</select></td><td class="n">${e.lines.length}</td><td class="n">${fmt(e.lines.reduce((s,l)=>s+l.v,0))}</td><td><button data-del="${i}" style="background:var(--card);color:var(--bad);border-color:var(--bd);padding:2px 8px">Remove</button></td></tr>`).join('')||'<tr><td colspan="7" style="color:var(--mu)">No sales files yet.</td></tr>';
+$('s_eb').querySelectorAll('[data-f]').forEach(el=>el.onchange=()=>{D.entries[+el.dataset.i][el.dataset.f]=el.value;save();run()});$('s_eb').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{D.entries.splice(+b.dataset.del,1);save();entriesUI();run()})}
+function matches(g,l){if(g.codes)return g.codes.includes(l.no);const re=TOK[g.tok];return re?re.test(l.d.toUpperCase()):false}
+function compute(){const f=$('s_from').value,t=$('s_to').value,reg=$('s_reg').value,sp=$('s_sp').value;
+const ents=D.entries.filter(e=>(!f||e.date>=f)&&(!t||e.date<=t)&&(!sp||e.name===sp));const P={};
+ents.forEach(e=>{const k=e.name+'|'+e.type,p=P[k]||(P[k]={name:e.name,type:e.type,veh:new Set(),items:{},days:new Set()});p.veh.add(e.veh);p.days.add(e.date);
+e.lines.forEach(l=>{const pp=ppc(l.d),ctn=l.u==='pcs'?(pp?l.q/pp:0):l.q,pc=l.u==='pcs'?l.q:l.q*pp,x=p.items[l.no]||(p.items[l.no]={no:l.no,d:l.d,ctn:0,pcs:0,v:0,pp});x.ctn+=ctn;x.pcs+=pc;x.v+=l.v})});
+const res=[],warn=new Set();
+Object.values(P).forEach(p=>{const sh=D.sheets.find(s=>s.name===p.type),groups=sh?sh.groups.filter(g=>!g.region||g.region===reg):[],items=Object.values(p.items),det=[],used=new Set();
+groups.forEach(g=>{const it=items.filter(l=>matches(g,l));if(!it.length)return;const unit=g.slabs.length?g.slabs[0].u:'ctn',qty=it.reduce((s,l)=>s+(unit==='pcs'?l.pcs:l.ctn),0),val=it.reduce((s,l)=>s+l.v,0),ctn=it.reduce((s,l)=>s+l.ctn,0);
+if(unit==='pcs'&&it.some(l=>!l.pp&&!l.pcs))warn.add('Pieces per carton not found for '+it.map(l=>l.no).join(', '));
+let best=null,next=null;g.slabs.forEach(s=>{if(qty>=s.q-1e-9)best=s;else if(!next)next=s});
+let gift='';if(g.offer){const m=g.offer.match(/Buy (\d+) carton.*Get (\d+) Pc/i);if(m){const n=Math.floor(ctn/+m[1]+1e-9)*(+m[2]);gift=n?n+' pc – '+g.offer.replace(/^Buy.*?Get \d+ Pcs? /i,''):''}}
+it.forEach(l=>used.add(l.no));det.push({g,prod:g.prod,items:it.map(l=>l.no).join(', '),unit,qty,val,pct:best?best.p:0,slab:best?best.q:null,amt:best?best.p*val:0,next:next?{need:next.q-qty,p:next.p}:null,gift,noSlab:!g.slabs.length})});
+const total=items.reduce((s,l)=>s+l.v,0);res.push({name:p.name,type:p.type,veh:[...p.veh].join(', '),days:p.days.size,total,items,det,out:items.filter(l=>!used.has(l.no)),amt:det.reduce((s,d)=>s+d.amt,0),elig:det.reduce((s,d)=>s+(d.pct?d.val:0),0),gifts:det.filter(d=>d.gift).map(d=>d.gift).length})});
+res.sort((a,b)=>b.amt-a.amt);return{res,warn:[...warn],reg}}
+function run(){OUT=compute();const R=OUT.res;
+$('s_info').textContent=(D.title?D.title+' · ':'')+D.entries.length+' sales file(s)';
+const tot=R.reduce((a,r)=>({t:a.t+r.total,e:a.e+r.elig,m:a.m+r.amt}),{t:0,e:0,m:0});
+$('s_kp').innerHTML=[['Salespeople',R.length],['Total sales value',fmt(tot.t)],['Sales on slabs reached',fmt(tot.e)],['Scheme amount',fmt(tot.m)],['Effective scheme %',tot.t?(tot.m/tot.t*100).toFixed(2)+'%':'-']].map(([l,v])=>`<div class="k"><span>${l}</span><div>${v}</div></div>`).join('');
+const hs='style="position:static;background:#1f4e78;color:#fff;white-space:normal;text-align:center"';
+$('s_sh').innerHTML='<tr>'+['Salesperson','Scheme','Vehicle','Days','Total sales value','Sales on slabs reached','Scheme amount','Effective %','Free gifts'].map(h=>`<th ${hs}>${h}</th>`).join('')+'</tr>';
+$('s_sb').innerHTML=R.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(label(r.type))}</td><td>${esc(r.veh)}</td><td class="n">${r.days}</td><td class="n">${fmt(r.total)}</td><td class="n">${fmt(r.elig)}</td><td class="n sa">${fmt(r.amt)}</td><td class="n">${r.total?(r.amt/r.total*100).toFixed(2)+'%':'-'}</td><td class="n">${r.gifts||'-'}</td></tr>`).join('')||'<tr><td colspan="9" style="color:var(--mu)">Upload the scheme file and the sales files.</td></tr>';
+$('s_dh').innerHTML='<tr>'+['Salesperson','Scheme product','FG codes sold','Qty','Unit','Sales value','Slab reached','Scheme %','Scheme amount','Next slab','Special offer'].map(h=>`<th ${hs}>${h}</th>`).join('')+'</tr>';
+$('s_db').innerHTML=R.map(r=>r.det.map((d,i)=>`<tr><td>${i?'':'<b>'+esc(r.name)+'</b>'}</td><td>${esc(d.prod)}</td><td>${esc(d.items)}</td><td class="n">${fmt(d.qty)}</td><td>${d.unit==='pcs'?'Pcs':'Cartons'}</td><td class="n">${fmt(d.val)}</td><td class="n">${d.slab==null?(d.noSlab?'-':'below first slab'):d.slab}</td><td class="n ${d.pct?'sa':''}">${d.pct?pcs(d.pct):'0%'}</td><td class="n">${fmt(d.amt)}</td><td>${d.next?'sell '+fmt(d.next.need)+' more → '+pcs(d.next.p):(d.noSlab?'':'top slab')}</td><td>${esc(d.gift)}</td></tr>`).join('')).join('');
+const w=[...OUT.warn];if(R.some(r=>!D.sheets.find(s=>s.name===r.type)))w.push('Scheme sheet not found for some salespeople');$('s_msg').style.display='none';if(w.length)msg(w.join('. '))}
+function fillSp(){const v=$('s_sp').value,n=[...new Set(D.entries.map(e=>e.name))].sort();$('s_sp').innerHTML='<option value="">All salespeople</option>'+n.map(x=>`<option>${esc(x)}</option>`).join('');$('s_sp').value=v}
+function refresh(){fillDefs();entriesUI();fillSp();const ds=D.entries.map(e=>e.date).sort();if(ds.length&&!$('s_from').value){$('s_from').value=ds[0];$('s_to').value=ds[ds.length-1]}run()}
+$('s_dt').value=new Date().toISOString().slice(0,10);
+$('s_f1').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{$('s_s1').textContent=await loadScheme(f);refresh()}catch(x){$('s_s1').textContent='Error: '+x}e.target.value=''};
+$('s_f2').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;if(!D.sheets.length){$('s_s2').textContent='Upload the scheme file first.';e.target.value='';return}
+try{for(const f of fs){const r=await loadSales(f);D.entries.push({date:r.date||$('s_dt').value,veh:r.veh,name:r.veh||f.name,type:$('s_def').value||D.sheets[0].name,lines:r.lines})}save();$('s_s2').textContent=fs.length+' file(s) added';$('s_from').value='';refresh()}catch(x){$('s_s2').textContent='Error: '+x}e.target.value=''};
+['s_from','s_to','s_sp','s_reg'].forEach(i=>$(i).addEventListener('change',run));
+$('s_x').onclick=()=>{if(!OUT||!OUT.res.length){msg('Upload the scheme and sales files first.');return}const R=OUT.res,wb=XLSX.utils.book_new(),HD={fill:{fgColor:{rgb:'1F4E78'}},font:{bold:true,color:{rgb:'FFFFFF'}},alignment:{horizontal:'center',vertical:'center',wrapText:true}},r2=v=>Math.round(v*100)/100;
+const sheet=(name,aoa,w,hdr)=>{const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=w.map(x=>({wch:x}));aoa[hdr].forEach((v,j)=>{const a=XLSX.utils.encode_cell({r:hdr,c:j});if(ws[a])ws[a].s=HD});XLSX.utils.book_append_sheet(wb,ws,name);return ws};
+const per='Sales dates '+($('s_from').value||'')+' to '+($('s_to').value||''),ttl=(D.title||'Promotional scheme');
+sheet('Summary',[['SCHEME REPORT – '+ttl],[per],[],['Salesperson','Scheme','Vehicle','Days','Total sales value','Sales on slabs reached','Scheme amount','Effective %','Free gifts'],...R.map(r=>[r.name,r.type,r.veh,r.days,r2(r.total),r2(r.elig),r2(r.amt),r.total?r.amt/r.total:0,r.gifts]),['TOTAL','','','',r2(R.reduce((s,r)=>s+r.total,0)),r2(R.reduce((s,r)=>s+r.elig,0)),r2(R.reduce((s,r)=>s+r.amt,0)),'','']],[26,16,18,7,18,20,16,12,10],3);
+const ws0=wb.Sheets['Summary'];for(let i=4;i<4+R.length;i++){const a=ws0[XLSX.utils.encode_cell({r:i,c:7})];if(a)a.z='0.00%'}
+const D2=[];R.forEach(r=>r.det.forEach(d=>D2.push([r.name,r.type,d.prod,d.items,r2(d.qty),d.unit==='pcs'?'Pcs':'Cartons',r2(d.val),d.slab==null?'':d.slab,d.pct,r2(d.amt),d.next?'Sell '+r2(d.next.need)+' more for '+pcs(d.next.p):(d.noSlab?'':'Top slab'),d.gift])));
+const ws1=sheet('Scheme detail',[['SCHEME DETAIL – '+ttl],[per],[],['Salesperson','Scheme','Scheme product','FG codes sold','Qty','Unit','Sales value','Slab reached','Scheme %','Scheme amount','Next slab','Special offer'],...D2],[24,14,42,28,10,9,16,12,10,16,30,34],3);for(let i=4;i<4+D2.length;i++){const a=ws1[XLSX.utils.encode_cell({r:i,c:8})];if(a)a.z='0.0%'}
+const L=[];R.forEach(r=>r.items.forEach(l=>L.push([r.name,l.no,l.d,r2(l.ctn),r2(l.pcs),r2(l.v),(r.det.find(d=>d.items.split(', ').includes(l.no))||{}).prod||'Not in scheme'])));
+sheet('Item-wise sales',[['ITEM-WISE SALES'],[per],[],['Salesperson','Item','Description','Cartons','Pcs','Sales value','Scheme product'],...L],[24,12,44,10,10,16,40],3);
+sheet('Notes',[['HOW THE SCHEME IS CALCULATED'],[],['Scheme','Sheet chosen for each salesperson ('+D.sheets.map(s=>s.name).join(' / ')+'); valid for the dates in the scheme file.'],['Quantity','All FG codes listed in one scheme line are added together. Cartons come from Sold Quantity; pieces = cartons × pieces per carton (from the item description).'],['Slab','The highest slab whose quantity has been reached applies.'],['Scheme amount','Scheme % × sales value (Line Amount, excl. VAT) of the items in that scheme.'],['Vinegar','Rate set used: '+($('s_reg').value==='rest'?'Rest of Tanzania branches':'Dar es Salaam & Morogoro')+'.'],['Special offers','Buy 1 carton, get 1 pc – counted per full carton sold.'],['Check','Please confirm the slab basis (monthly total vs single day) with management.']],[18,120],0);
+const data=XLSX.write(wb,{type:'array',bookType:'xlsx'});__dlUse().then(dl=>{if(!dl)return;dl.save({filename:'Scheme_Report.xlsx',data:new Uint8Array(data)}).catch(()=>{})})};
+function tableX(h,b,name,file,fill){const rows=[...$(h).querySelectorAll('tr')].map(r=>[...r.children].map(c=>clean(c.textContent)));let body=[...$(b).querySelectorAll('tr')].map(r=>[...r.children].map(c=>clean(c.textContent)));
+if(!body.length||(body.length===1&&body[0].length<3)){msg('Nothing to export yet. Upload the scheme file and the sales files first.');return}
+if(fill){let last='';body.forEach(r=>{if(r[0])last=r[0];else r[0]=last})}
+const conv=v=>{if(/^-?[\d,]+(\.\d+)?$/.test(v)&&/\d/.test(v))return{v:parseFloat(v.replace(/,/g,''))};const m=v.match(/^(-?\d+(?:\.\d+)?)%$/);if(m)return{v:parseFloat(m[1])/100,z:'0.0%'};return{v}};
+const ws=XLSX.utils.aoa_to_sheet([...rows,...body.map(r=>r.map(x=>conv(x).v))]);
+body.forEach((r,i)=>r.forEach((x,j)=>{const c=conv(x);if(c.z){const a=XLSX.utils.encode_cell({r:rows.length+i,c:j});if(ws[a])ws[a].z=c.z}}));
+rows[0].forEach((_,j)=>{const a=XLSX.utils.encode_cell({r:0,c:j});if(ws[a])ws[a].s={fill:{fgColor:{rgb:'1F4E78'}},font:{bold:true,color:{rgb:'FFFFFF'}},alignment:{horizontal:'center',vertical:'center',wrapText:true}}});
+ws['!cols']=rows[0].map((x,j)=>({wch:Math.max(12,Math.min(44,Math.max(x.length,...body.slice(0,40).map(r=>(r[j]||'').length))+2))}));
+const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,name);const data=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+__dlUse().then(dl=>{if(!dl)return;dl.save({filename:file,data:new Uint8Array(data)}).catch(()=>{})})}
+$('s_x1').onclick=()=>tableX('s_sh','s_sb','Salesperson summary','Scheme_Salesperson_Summary.xlsx',false);
+$('s_x2').onclick=()=>tableX('s_dh','s_db','Scheme detail','Scheme_Detail.xlsx',true);
+refresh();
+})();
+</script>
+<script>(function(){
+const $=id=>document.getElementById(id);
+const clean=v=>String(v==null?'':v).replace(/\s+/g,' ').trim(),num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?0:n};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f2=v=>Math.abs(v)<0.005?'-':v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const msg=t=>{const m=$('k_msg');m.textContent=t;m.style.display=t?'block':'none'};
+const fgn=s=>{const m=String(s).match(/FG[ \/\-]?(\d+)/i);return m?'FG/'+m[1]:''};
+const KEY='stk2';let ST={cnt:[],des:{},erp:{},rem:{}},SK='grp',SD=1,VIEW=[],TOT={},sample=null;
+try{const t=localStorage.getItem(KEY);if(t)ST=Object.assign(ST,JSON.parse(t))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){msg('Could not keep the data in the browser.')}};
+(async()=>{try{sample=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){sample=null}})();
+$('k_dt').value=new Date().toISOString().slice(0,10);
+async function sheetT(file,test){const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});for(const n of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''});const h=a.findIndex((r,i)=>i<12&&test(r.map(c=>clean(c).toLowerCase())));if(h>=0)return{a,h,n,H:a[h].map(c=>clean(c).toLowerCase())}}throw 'The required columns were not found in this file'}
+const ix=(H,...k)=>{for(const x of k){const i=H.findIndex(h=>typeof x==='string'?h===x:x.test(h));if(i>=0)return i}return -1};
+const hasCode=r=>r.some(x=>/^(no\.?|code|fg code|item no\.?)$/.test(x));
+async function loadErp(f){const {a,h,H,n}=await sheetT(f,r=>hasCode(r)&&r.some(x=>/inventory|erp stock|net change|^stock$|^erp$/.test(x)));
+const c=ix(H,/^(no\.?|code|fg code|item no\.?)$/),q=ix(H,'erp stock','inventory','net change','erp','stock'),d=ix(H,'description',/^des/),g=ix(H,/product group/,/^group$/,/^grp$/),cl=ix(H,'class'),sc=ix(H,/sub ?class/),b=ix(H,'brand'),pcs=ix(H,'inventory in pcs');
+const M={};a.slice(h+1).forEach(r=>{const no=fgn(r[c]);if(!no)return;M[no]={q:num(r[q]),d:d<0?'':clean(r[d]),g:g<0?'':clean(r[g]),c:cl<0?'':clean(r[cl]),sc:sc<0?'':clean(r[sc]),b:b<0?'':clean(r[b]),pcs:pcs<0?0:num(r[pcs])}});
+ST.erp=M;save();return Object.keys(M).length+' FG items · '+H[q]+' (sheet "'+n+'")'}
+async function loadDes(f){const {a,h,H,n}=await sheetT(f,r=>hasCode(r)&&r.some(x=>/damag|expir|sampl/.test(x)));
+const c=ix(H,/^(no\.?|code|fg code|item no\.?)$/),dm=ix(H,/damag/),ex=ix(H,/expir/),sm=ix(H,/sampl/),d=ix(H,'description',/^des/);
+const M={};a.slice(h+1).forEach(r=>{const no=fgn(r[c]);if(!no)return;const x=M[no]||(M[no]={dam:0,exp:0,sam:0,d:''});x.dam+=dm<0?0:num(r[dm]);x.exp+=ex<0?0:num(r[ex]);x.sam+=sm<0?0:num(r[sm]);if(d>=0&&!x.d)x.d=clean(r[d])});
+ST.des=M;save();return Object.keys(M).length+' FG items · sheet "'+n+'"'}
+async function shrink(file){try{const bm=await createImageBitmap(file),s=Math.min(1,1800/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',0.9))}catch(e){return file}}
+const PROMPT=`You are reading ONE photographed or scanned daily stock count sheet from the warehouse of Chemi & Cotex Industries (Tanzania). Return ONLY a JSON object, no other text: {"rows":[{"code":"FG/1013","desc":"item description as printed","ctn":0,"pcs":0}]}
+Rules: one entry per counted item line. "code" is the item code written FG/#### (if it is written FG1013 or FG 1013, convert it to FG/1013). "ctn" is the counted quantity in cartons, number only. "pcs" is any loose pieces counted in addition to the cartons, otherwise 0. A single quantity with no unit means cartons. Copy digits exactly; never guess a missing or unreadable digit - if the quantity cannot be read use null. Skip headings, totals, signatures and lines without an FG code. If the image is not a stock count sheet return {"rows":[]}.`;
+async function countExcel(f){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),out=[],pick=wb.SheetNames.filter(x=>/phys|count|phy/i.test(x));
+for(const n of (pick.length?pick:wb.SheetNames)){const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''}),isFG=v=>/FG/i.test(String(v))&&fgn(v),maxc=Math.max(0,...a.slice(0,300).map(r=>r.length));
+let best=-1,bc=0;for(let c=0;c<maxc;c++){const k=a.filter(r=>isFG(r[c])).length;if(k>bc){bc=k;best=c}}if(bc<1)continue;
+const first=a.findIndex(r=>isFG(r[best])),hrow=a.slice(Math.max(0,first-8),first).reverse().find(r=>r.filter(x=>clean(x)!=='').length>=2)||[],H=hrow.map(x=>clean(x).toLowerCase());
+let q=H.findIndex((h,i)=>i!==best&&/^(physical( qty| stock| count| stock count)?|physical stock count|phy|counted?( qty)?|count|stock count|qty|quantity|cartons?|ctns?|good( physical)?)$/.test(h));
+const pc=H.findIndex(h=>/^(pcs|loose( pcs)?|pieces|loose pieces)$/.test(h)),dc=H.findIndex(h=>/^(description|des|item description|name)$/.test(h)),fr=a.filter(r=>isFG(r[best]));
+if(q<0){const cand=[];for(let c=0;c<maxc;c++){if(c===best)continue;const nn=fr.filter(r=>r[c]!==''&&!isNaN(parseFloat(r[c]))).length;if(nn>=Math.max(1,fr.length*.5))cand.push(c)}q=cand.find(c=>c>best);if(q===undefined)q=cand.length?cand[0]:-1}
+if(q<0)continue;
+fr.forEach(r=>{out.push({code:fgn(r[best]),d:dc<0?'':clean(r[dc]),ctn:r[q]===''?0:num(r[q]),pcs:pc<0?0:num(r[pc]),src:f.name+(wb.SheetNames.length>1?' ['+n+']':'')})})}
+if(!out.length)throw 'no FG codes with quantities found in this Excel file';return out}
+async function pdfJobs(f){if(typeof pdfjsLib==='undefined')throw 'the PDF reader could not load (internet needed)';
+const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,jobs=[],N=Math.min(pdf.numPages,15);
+for(let i=1;i<=N;i++){const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),sc=Math.min(2.5,2000/Math.max(v0.width,v0.height)),vp=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;jobs.push({name:f.name+' p'+i,blob:await new Promise(r=>c.toBlob(r,'image/jpeg',0.9))})}
+if(pdf.numPages>N)jobs.note=' (first '+N+' pages read)';return jobs}
+async function scan(files){const st=[],show=()=>{$('k_s1').innerHTML=st.map(x=>esc(x)).join('<br>')};
+for(const f of files){const nm=f.name,isX=/\.(xlsx|xls|csv)$/i.test(nm),isP=/\.pdf$/i.test(nm)||f.type==='application/pdf',isI=/^image\//.test(f.type||'')||/\.(jpe?g|png|webp|gif|bmp|heic)$/i.test(nm),i=st.push(nm+' — reading…')-1;show();
+try{if(isX){const rows=await countExcel(f);rows.forEach(r=>ST.cnt.push(r));st[i]=nm+' — '+rows.length+' lines read from Excel'}
+else if(isP||isI){if(!sample){st[i]=nm+' — reading photos and PDF needs claude.ai (open this page inside Claude). Excel files work everywhere.';show();continue}
+const jobs=isP?await pdfJobs(f):[{name:nm,blob:await shrink(f)}];let n=0;
+for(let j=0;j<jobs.length;j++){st[i]=nm+(jobs.length>1?' — page '+(j+1)+' of '+jobs.length:'')+' — reading…';show();
+const o=await sample.json(PROMPT,{images:[jobs[j].blob],cache:false,modelTier:'default'}),rows=(o&&o.rows)||[];
+rows.forEach(r=>{const code=fgn(r.code);if(!code)return;ST.cnt.push({code,d:clean(r.desc),ctn:r.ctn==null?0:num(r.ctn),pcs:num(r.pcs),src:jobs[j].name,chk:r.ctn==null});n++})}
+st[i]=nm+' — '+n+' lines read'+(jobs.note||'')}
+else{st[i]=nm+' — this file type is not supported. Use a photo (JPG / PNG), PDF, Excel or CSV.';show();continue}
+save();countUI();run()}
+catch(e){st[i]=nm+' — could not be read: '+((e&&(e.message||e.code))||e)+(e&&e.code==='not_granted'?' (permission was declined)':'')}show()}}
+function countUI(){$('k_cnt').textContent='('+ST.cnt.length+' lines)';
+$('k_cb').innerHTML=ST.cnt.map((l,i)=>`<tr${l.chk?' style="background:rgba(245,158,11,.18)"':''}><td><input data-i="${i}" data-f="code" value="${esc(l.code)}" style="min-width:90px"></td><td>${esc(l.d)}</td><td class="n"><input data-i="${i}" data-f="ctn" type="number" step="any" value="${l.ctn}" style="width:90px"></td><td class="n"><input data-i="${i}" data-f="pcs" type="number" step="any" value="${l.pcs}" style="width:80px"></td><td>${esc(l.src)}</td><td><button data-del="${i}" style="background:var(--card);color:var(--bad);border-color:var(--bd);padding:2px 8px">Remove</button></td></tr>`).join('');
+$('k_cb').querySelectorAll('[data-f]').forEach(el=>el.onchange=()=>{const l=ST.cnt[+el.dataset.i];l[el.dataset.f]=el.dataset.f==='code'?(fgn(el.value)||el.value):num(el.value);l.chk=false;save();run()});
+$('k_cb').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ST.cnt.splice(+b.dataset.del,1);save();countUI();run()})}
+const ppc=(c,d)=>{const m=String(d||'').toUpperCase().match(/X\s*(\d+)\s*(?:PCS|PC)\b/);if(m)return +m[1];const z=String(d||'').toUpperCase().match(/X\s*(\d+)\s*DZ/);if(z)return +z[1]*12;const e=ST.erp[c];return e&&e.q>0&&e.pcs?e.pcs/e.q:0};
+function build(){const ph={},warn=new Set();ST.cnt.forEach(l=>{const c=fgn(l.code);if(!c)return;let p=num(l.ctn);if(num(l.pcs)){const pp=ppc(c,(ST.erp[c]||{}).d||l.d);if(pp)p+=num(l.pcs)/pp;else warn.add(c)}ph[c]=(ph[c]||0)+p});
+const g=$('k_grp').value,codes=new Set([...Object.keys(ST.erp),...Object.keys(ST.des),...Object.keys(ph)]);
+const rows=[...codes].map(c=>{const e=ST.erp[c]||{},x=ST.des[c]||{},p=ph[c]||0,dam=x.dam||0,exp=x.exp||0,sam=x.sam||0,tot=p+dam+exp+sam,erp=e.q||0;
+return{no:c,d:e.d||x.d||(ST.cnt.find(l=>fgn(l.code)===c)||{}).d||'',grp:(g==='sc'?e.sc:g==='c'?e.c:e.g)||'OTHER',g:e.g||'',c:e.c||'',sc:e.sc||'',b:e.b||'',ph:p,dam,exp,sam,tot,erp,diff:tot-erp,rem:ST.rem[c]||''}}).filter(r=>Math.abs(r.ph)+Math.abs(r.dam)+Math.abs(r.exp)+Math.abs(r.sam)+Math.abs(r.erp)>0.0001);
+if(warn.size)msg('Loose pieces ignored for '+[...warn].join(', ')+' (pieces per carton not found).');else msg('');return rows}
+const COLS=[['grp','GRP','t'],['no','NO','t'],['d','DES','t'],['ph','Physical','n'],['dam','Damage','n'],['exp','Expiry','n'],['sam','Sample','n'],['tot','Total physical','n'],['erp','ERP','n'],['diff','DIFF','n'],['rem','Remarks','r']];
+function opts(id,key,label,rows){const el=$(id),v=el.value;el.innerHTML=`<option value="">All ${label}</option>`+[...new Set(rows.map(r=>r[key]).filter(Boolean))].sort().map(x=>`<option>${esc(x)}</option>`).join('');el.value=v}
+function dmy(s){return s?s.split('-').reverse().join('/'):''}
+function run(){const all=build();opts('k_fg','g','product groups',all);opts('k_fc','c','classes',all);opts('k_fs','sc','sub classes',all);opts('k_fb','b','brands',all);
+const g=$('k_fg').value,c=$('k_fc').value,s=$('k_fs').value,b=$('k_fb').value,q=$('k_q').value.trim().toLowerCase(),df=$('k_df').checked;
+VIEW=all.filter(r=>(!g||r.g===g)&&(!c||r.c===c)&&(!s||r.sc===s)&&(!b||r.b===b)&&(!df||Math.abs(r.diff)>0.005)&&(!q||(r.no+' '+r.d).toLowerCase().includes(q)));
+VIEW.sort((x,y)=>{const a=x[SK],bb=y[SK],r=typeof a==='number'?a-bb:String(a).localeCompare(String(bb),undefined,{numeric:true});return(r||x.no.localeCompare(y.no,undefined,{numeric:true}))*SD});
+TOT=VIEW.reduce((t,r)=>{['ph','dam','exp','sam','tot','erp','diff'].forEach(k=>t[k]+=r[k]);return t},{ph:0,dam:0,exp:0,sam:0,tot:0,erp:0,diff:0});
+$('k_n').textContent=VIEW.length+' of '+all.length+' items';
+$('k_kp').innerHTML=[['Physical',TOT.ph],['Damage',TOT.dam],['Expiry',TOT.exp],['Sample',TOT.sam],['Total physical',TOT.tot],['ERP',TOT.erp],['DIFF',TOT.diff]].map(([l,v])=>`<div class="k"><span>${l}</span><div class="${l==='DIFF'&&Math.abs(v)>0.005?'bad':''}">${f2(v)==='-'?'0.00':f2(v)}</div></div>`).join('')+`<div class="k"><span>Items with difference</span><div class="bad">${all.filter(r=>Math.abs(r.diff)>0.005).length}</div></div>`;
+$('k_th').innerHTML='<tr>'+COLS.map(x=>`<th class="${x[2]==='n'?'n':''}" onclick="window.__ks('${x[0]}')" style="background:#1f4e78;color:#fff">${x[1]}${SK===x[0]?(SD>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
+const dc=v=>Math.abs(v)>0.005?'bad':'';
+$('k_tb').innerHTML=`<tr style="font-weight:700;background:var(--hd)"><td>date</td><td>${dmy($('k_dt').value)}</td><td></td><td class="n">${f2(TOT.ph)}</td><td class="n">${f2(TOT.dam)}</td><td class="n">${f2(TOT.exp)}</td><td class="n">${f2(TOT.sam)}</td><td class="n">${f2(TOT.tot)}</td><td class="n">${f2(TOT.erp)}</td><td class="n ${dc(TOT.diff)}">${f2(TOT.diff)}</td><td></td></tr>`+
+VIEW.map(r=>`<tr><td>${esc(r.grp)}</td><td>${esc(r.no)}</td><td>${esc(r.d)}</td><td class="n">${f2(r.ph)}</td><td class="n">${f2(r.dam)}</td><td class="n">${f2(r.exp)}</td><td class="n">${f2(r.sam)}</td><td class="n">${f2(r.tot)}</td><td class="n">${f2(r.erp)}</td><td class="n ${dc(r.diff)}" style="font-weight:700">${f2(r.diff)}</td><td><input data-rm="${esc(r.no)}" value="${esc(r.rem)}" placeholder="e.g. interchange with FG/xxxx" style="min-width:150px"></td></tr>`).join('');
+$('k_tb').querySelectorAll('[data-rm]').forEach(el=>el.onchange=()=>{ST.rem[el.dataset.rm]=el.value;save()})}
+window.__ks=k=>{SD=SK===k?-SD:1;SK=k;run()};
+$('k_f1').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)await scan(fs)};
+const up=(id,sid,fn)=>$(id).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$(sid).textContent='Reading…';try{$(sid).textContent=await fn(f);run()}catch(x){$(sid).textContent='Error: '+x}};
+up('k_f2','k_s2',loadDes);up('k_f3','k_s3',loadErp);
+['k_fg','k_fc','k_fs','k_fb','k_df','k_grp','k_dt'].forEach(i=>$(i).addEventListener('change',run));$('k_q').addEventListener('input',run);
+$('k_clr').onclick=()=>{ST.cnt=[];save();countUI();run();$('k_s1').textContent=''};
+$('k_add').onclick=()=>{ST.cnt.push({code:'FG/',d:'',ctn:0,pcs:0,src:'typed'});save();countUI();$('k_rev').open=true};
+$('k_x').onclick=()=>{if(!VIEW.length){msg('Upload the files first.');return}
+const ws={},n=VIEW.length,R0=3,Rn=2+n,set=(r,c,v,o={})=>{const x={t:typeof v==='number'?'n':'s',v};if(o.f)x.f=o.f;if(o.z)x.z=o.z;if(o.s)x.s=o.s;ws[XLSX.utils.encode_cell({r,c})]=x},NUM='#,##0.00;-#,##0.00;"-"',r2=v=>Math.round(v*100)/100;
+const HD={fill:{fgColor:{rgb:'1F4E78'}},font:{bold:true,color:{rgb:'FFFFFF'}},alignment:{horizontal:'center',vertical:'center',wrapText:true}},BD={font:{bold:true},fill:{fgColor:{rgb:'DDEBF7'}}};
+set(0,0,'date',BD);set(0,1,dmy($('k_dt').value),BD);set(0,2,'',BD);
+[['ph',3,'D'],['dam',4,'E'],['exp',5,'F'],['sam',6,'G'],['tot',7,'H'],['erp',8,'I'],['diff',9,'J']].forEach(([k,c,L])=>set(0,c,r2(TOT[k]),{z:NUM,f:`SUBTOTAL(9,${L}${R0}:${L}${Rn})`,s:BD}));
+['GRP','NO','DES','Physical','Damage','Expiry','Sample','Total physical','ERP','DIFF','Remarks'].forEach((h,c)=>set(1,c,h,{s:HD}));
+VIEW.forEach((r,i)=>{const x=R0+i,rr=2+i;set(rr,0,r.grp);set(rr,1,r.no);set(rr,2,r.d);set(rr,3,r2(r.ph),{z:NUM});set(rr,4,r2(r.dam),{z:NUM});set(rr,5,r2(r.exp),{z:NUM});set(rr,6,r2(r.sam),{z:NUM});set(rr,7,r2(r.tot),{z:NUM,f:`SUM(D${x}:G${x})`});set(rr,8,r2(r.erp),{z:NUM});set(rr,9,r2(r.diff),{z:NUM,f:`H${x}-I${x}`,s:Math.abs(r.diff)>0.005?{font:{bold:true,color:{rgb:'C00000'}}}:undefined});set(rr,10,r.rem)});
+ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Rn-1,c:10}});ws['!cols']=[16,12,46,11,11,11,11,14,11,12,34].map(w=>({wch:w}));ws['!freeze']={xSplit:0,ySplit:2};
+const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Stock reconciliation');const data=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+__dlUse().then(dl=>{if(!dl)return;dl.save({filename:'Stock_Reconciliation_'+($('k_dt').value||'')+'.xlsx',data:new Uint8Array(data)}).catch(()=>{})})};
+countUI();run();
+})();
+</script>
+<script>
+const $=id=>document.getElementById(id);
+function route(){const h=location.hash.slice(1),v=['stock','credit','deposit','scheme','fuel','proforma','requisition','achieve'].includes(h)?h:'home';
+['home','stock','credit','deposit','scheme','fuel','proforma','requisition','achieve'].forEach(x=>$(x).classList.toggle('hide',x!==v));
+document.title={home:'Chemi Cotex – Dodoma Branch',stock:'Stock Reconciliation – Chemi Cotex',credit:'Credit Billing Form – Chemi Cotex',deposit:'Deposit Slip Reader – Chemi Cotex',scheme:'Scheme Calculator – Chemi Cotex',fuel:'Fuel Reconciliation – Chemi Cotex',proforma:'Proforma Invoice – Chemi Cotex',requisition:'Stock Requisition – Chemi Cotex',achieve:'Sales Target Achievement – Chemi Cotex'}[v];
+window.scrollTo(0,0);document.body.classList.toggle('hb',v==='home');document.querySelectorAll('#side a.mi').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));$('side').classList.remove('open');$('login').style.display=window.__auth()?'none':'flex';}
+window.addEventListener('hashchange',route);$('menuBtn').onclick=()=>$('side').classList.toggle('open');
+route();
+</script></body></html>
